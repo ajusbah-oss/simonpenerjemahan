@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMON-PP — Monitoring Penerjemahan & Rencana Kinerja Ditjen PP</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .navy-gradient {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #172554 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      #printAreaContainer {
+        display: block !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+  <style id="dynamicPrintPageStyle">
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- WADAH CETAK KHUSUS (MUNCUL SAAT WINDOW.PRINT)                         -->
+  <!-- ===================================================================== -->
+  <div id="printAreaContainer" class="hidden bg-white text-slate-900 p-4"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFIKASI                                                      -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 0: LOGIN PETUGAS BERBASIS USERNAME                              -->
+  <!-- ===================================================================== -->
+  <div id="loginModal" class="no-print fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="navy-gradient p-6 text-white border-b-4 border-amber-500">
+        <div class="flex items-center gap-3 mb-2.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="scale" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400 block">Direktorat Jenderal PP</span>
+            <h1 class="text-xl font-extrabold tracking-tight">SIMON-PP</h1>
+          </div>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Portal Terpadu Monitoring 11 Tahapan Penerjemahan Peraturan Perundang-undangan &amp; Rencana Kinerja Jadwal Rapat.
+        </p>
+      </div>
+
+      <form onsubmit="handleLoginForm(event)" class="p-6 space-y-4">
+        <div>
+          <label for="usernameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Username / Identitas Petugas
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+            </span>
+            <input 
+              type="text" 
+              id="usernameInput" 
+              autocomplete="username"
+              placeholder="Ketik username Anda (misal: Agus)" 
+              onkeydown="if(event.key==='Enter'){event.preventDefault();processLogin();}"
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:bg-white transition"
+            >
+          </div>
+          <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 mt-1.5">
+            Masukkan username minimal 2 karakter untuk masuk.
+          </p>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-medium text-slate-500 mb-1.5">Atau masuk cepat 1-klik sesuai peran tugas:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="quickLogin('Admin_TU')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-slate-700 rounded-lg border border-slate-200 transition cursor-pointer">@Admin_TU</button>
+            <button type="button" onclick="quickLogin('Verifikator_PP')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-slate-700 rounded-lg border border-slate-200 transition cursor-pointer">@Verifikator_PP</button>
+            <button type="button" onclick="quickLogin('Penerjemah_Ahli')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-slate-700 rounded-lg border border-slate-200 transition cursor-pointer">@Penerjemah_Ahli</button>
+            <button type="button" onclick="quickLogin('Subdit_Publikasi')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-slate-700 rounded-lg border border-slate-200 transition cursor-pointer">@Subdit_Publikasi</button>
+          </div>
+        </div>
+
+        <button 
+          type="button" 
+          onclick="processLogin()" 
+          class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Masuk ke Aplikasi SIMON-PP</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER UTAMA                                                          -->
+  <!-- ===================================================================== -->
+  <header class="no-print navy-gradient text-white sticky top-0 z-30 shadow-md border-b-2 border-amber-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center shrink-0">
+          <i data-lucide="scale" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-none">SIMON-PP</span>
+            <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              Mode Demo Lokal
+            </span>
+          </div>
+          <span class="text-[11px] text-slate-300 hidden md:block">Monitoring Penerjemahan &amp; Rencana Kinerja Ditjen PP</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button 
+          type="button"
+          onclick="syncFromBackend(true)" 
+          class="p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5 cursor-pointer"
+          title="Muat Ulang & Sinkronkan Data"
+        >
+          <i data-lucide="refresh-cw" id="syncSpinnerIcon" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">Sinkronkan</span>
+        </button>
+
+        <button 
+          type="button"
+          onclick="openDatabaseModal()" 
+          class="p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5 cursor-pointer"
+          title="Pengaturan Koneksi Google Apps Script"
+        >
+          <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden sm:inline">Koneksi Database</span>
+        </button>
+
+        <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl">
+          <div id="headerUserAvatar" class="w-6 h-6 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-center uppercase">
+            P
+          </div>
+          <span id="headerUserLabel" class="text-xs sm:text-sm font-semibold text-white max-w-[90px] sm:max-w-[140px] truncate">
+            @Petugas
+          </span>
+          <button 
+            type="button"
+            onclick="logoutUser()" 
+            class="text-slate-400 hover:text-amber-400 p-1 rounded-lg hover:bg-slate-700 transition cursor-pointer" 
+            title="Ganti Username"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- KONTEN UTAMA                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- 1. NAVIGASI TAB UTAMA BESAR & KONTRAS (SELALU TERLIHAT DI ATAS) -->
+    <nav class="no-print bg-white rounded-2xl border border-slate-200 p-2 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <button 
+        type="button"
+        id="navTabMonitoring" 
+        onclick="switchMainView('monitoring')" 
+        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition flex items-center justify-center gap-2.5 cursor-pointer"
+      >
+        <i data-lucide="layers" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span>Monitoring 11 Tahapan</span>
+        <span id="badgeCountMonitoring" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-slate-950">0</span>
+      </button>
+
+      <button 
+        type="button"
+        id="navTabRencana" 
+        onclick="switchMainView('rencana')" 
+        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition flex items-center justify-center gap-2.5 cursor-pointer"
+      >
+        <i data-lucide="calendar-clock" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+        <span>Rencana Kinerja &amp; Jadwal Rapat</span>
+        <span id="badgeCountRencana" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-600 text-white">0</span>
+      </button>
+    </nav>
+
+    <!-- 2. BANNER PINTASAN AGENDA RAPAT TERDEKAT (TAMPIL DI BERANDA TAB 1) -->
+    <section id="upcomingMeetingBanner" class="no-print bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white rounded-2xl p-4 sm:px-6 shadow-sm border border-indigo-700/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Agenda Rencana Kinerja &amp; Rapat Terdekat</span>
+            <span id="bannerMeetingDateBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/15 text-white">-</span>
+          </div>
+          <p id="bannerMeetingTitle" class="text-xs sm:text-sm font-bold text-white leading-snug">
+            Memuat jadwal rapat terdekat...
+          </p>
+          <p id="bannerMeetingMeta" class="text-[11px] text-indigo-200 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>Instansi: -</span>
+            <span>&bull;</span>
+            <span>Tempat: -</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button 
+          type="button"
+          onclick="switchMainView('rencana')" 
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+          <span>Lihat Semua Jadwal Rapat</span>
+        </button>
+        <button 
+          type="button"
+          onclick="openRencanaModal()" 
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>+ Jadwal Baru</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: MONITORING 11 TAHAPAN PENERJEMAHAN                           -->
+    <!-- =================================================================== -->
+    <div id="viewMonitoringSection" class="space-y-5">
+
+      <!-- 4 KARTU STATISTIK -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">Total Permohonan</span>
+            <div id="statTotalPermohonan" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <span class="text-[11px] text-slate-400 mt-1 block">Seluruh peraturan terdaftar</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="files" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 block mb-1">Penyuntingan &amp; Rapat</span>
+            <div id="statProsesRapat" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <span class="text-[11px] text-slate-400 mt-1 block">Tahap 1 s.d. 6</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="file-edit" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 block mb-1">Paraf &amp; Pengesahan</span>
+            <div id="statParafPengesahan" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <span class="text-[11px] text-slate-400 mt-1 block">Tahap 7 s.d. 10 (Dirjen PP)</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="stamp" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 block mb-1">Selesai Publikasi</span>
+            <div id="statSelesaiPublikasi" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <span class="text-[11px] text-slate-400 mt-1 block">Tahap 11 (100% Tayang Web)</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="globe" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILTER CEPAT 11 TAHAPAN -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="filter" class="w-3.5 h-3.5 text-blue-600"></i>
+            Filter Cepat 11 Tahapan Penerjemahan
+          </span>
+          <button type="button" onclick="resetMonitoringFilters()" class="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer">
+            Reset Filter
+          </button>
+        </div>
+        <div id="stageQuickPills" class="flex items-center gap-1.5 overflow-x-auto pb-1.5"></div>
+      </section>
+
+      <!-- TOOLBAR PENCARIAN & AKSI MONITORING -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+          <div class="relative flex-1 max-w-md">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input 
+              type="text" 
+              id="monSearchInput" 
+              oninput="renderMonitoringTable()"
+              placeholder="Cari ID registrasi, judul peraturan, instansi, atau penerjemah..." 
+              class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:bg-white transition"
+            >
+          </div>
+
+          <select 
+            id="monStageDropdown" 
+            onchange="onStageDropdownChanged()"
+            class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-700 cursor-pointer"
+          >
+            <option value="ALL">Semua Tahapan (1–11)</option>
+          </select>
+
+          <select 
+            id="monStatusDropdown" 
+            onchange="renderMonitoringTable()"
+            class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-700 cursor-pointer"
+          >
+            <option value="ALL">Semua Status</option>
+            <option value="Proses">Proses</option>
+            <option value="Revisi">Revisi</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button 
+            type="button"
+            onclick="openPrintMonitoringModal()" 
+            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="printer" class="w-4 h-4 text-slate-700"></i>
+            <span>Cetak Monitoring</span>
+          </button>
+
+          <button 
+            type="button"
+            onclick="openNewRequestModal()" 
+            class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="file-plus-2" class="w-4 h-4 text-amber-400"></i>
+            <span>+ Input Permohonan Masuk</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TABEL MONITORING UTAMA -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+              <tr>
+                <th class="py-3.5 px-4 min-w-[155px]">ID &amp; Surat Masuk</th>
+                <th class="py-3.5 px-4 min-w-[270px]">Judul &amp; Jenis Peraturan</th>
+                <th class="py-3.5 px-4 min-w-[180px]">Instansi &amp; Penerjemah</th>
+                <th class="py-3.5 px-4 min-w-[220px]">Tahap Terkini &amp; Progres</th>
+                <th class="py-3.5 px-4 min-w-[110px]">Status</th>
+                <th class="py-3.5 px-4 text-right min-w-[240px]">Aksi Monitoring</th>
+              </tr>
+            </thead>
+            <tbody id="monitoringTableBody" class="divide-y divide-slate-100 text-sm text-slate-800">
+              <tr>
+                <td colspan="6" class="p-10 text-center text-slate-500">Memuat data monitoring...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: RENCANA KINERJA & JADWAL RAPAT (TAMPIL LENGKAP & JELAS)      -->
+    <!-- =================================================================== -->
+    <div id="viewRencanaSection" class="hidden space-y-5">
+
+      <!-- HEADER BANNER MODUL RENCANA KINERJA -->
+      <section class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-range" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Rencana Kinerja &amp; Jadwal Rapat Pembahasan Penerjemahan</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Kelola jadwal rapat pembahasan peraturan, nama instansi pemrakarsa, hari/tanggal, waktu, dan tempat rapat secara terintegrasi.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button 
+            type="button"
+            onclick="printRencanaKinerjaReport()" 
+            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="printer" class="w-4 h-4 text-slate-700"></i>
+            <span>Cetak Rencana Kinerja &amp; Jadwal Rapat</span>
+          </button>
+
+          <button 
+            type="button"
+            onclick="openRencanaModal()" 
+            class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer"
+          >
+            <i data-lucide="calendar-plus" class="w-4 h-4 text-amber-300"></i>
+            <span>+ Tambah Rencana Kinerja &amp; Jadwal Rapat</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3 KARTU RINGKASAN RENCANA KINERJA -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Total Agenda Rencana</span>
+            <div id="rkCountTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 block">Status: Terjadwal</span>
+            <div id="rkCountTerjadwal" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 block">Status: Selesai</span>
+            <div id="rkCountSelesai" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOOLBAR FILTER RENCANA KINERJA -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-md">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input 
+            type="text" 
+            id="rkSearchInput" 
+            oninput="renderRencanaTable()"
+            placeholder="Cari nama peraturan, nama instansi, hari/tanggal, atau tempat rapat..." 
+            class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"
+          >
+        </div>
+
+        <select 
+          id="rkFilterStatus" 
+          onchange="renderRencanaTable()"
+          class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer"
+        >
+          <option value="ALL">Semua Status Rapat</option>
+          <option value="Terjadwal">Terjadwal</option>
+          <option value="Selesai">Selesai</option>
+          <option value="Ditunda">Ditunda</option>
+        </select>
+      </section>
+
+      <!-- TABEL RENCANA KINERJA & JADWAL RAPAT -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-indigo-50/80 border-b border-indigo-100 text-[11px] font-bold uppercase tracking-wider text-indigo-950">
+              <tr>
+                <th class="py-3.5 px-4 min-w-[195px]">Hari / Tanggal &amp; Waktu Rapat</th>
+                <th class="py-3.5 px-4 min-w-[270px]">Nama Peraturan &amp; Agenda Kinerja</th>
+                <th class="py-3.5 px-4 min-w-[180px]">Nama Instansi</th>
+                <th class="py-3.5 px-4 min-w-[200px]">Tempat Rapat</th>
+                <th class="py-3.5 px-4 min-w-[140px]">Status (Ubah Cepat)</th>
+                <th class="py-3.5 px-4 text-right min-w-[260px]">Aksi Rencana &amp; Tahap 5</th>
+              </tr>
+            </thead>
+            <tbody id="rencanaTableBody" class="divide-y divide-slate-100 text-sm text-slate-800">
+              <tr>
+                <td colspan="6" class="p-10 text-center text-slate-500">Memuat jadwal rencana kinerja...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: INPUT PERMOHONAN BARU (TAHAP 1: PERMOHONAN MASUK)            -->
+  <!-- ===================================================================== -->
+  <div id="newRequestModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 my-6 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="navy-gradient px-6 py-4 text-white flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Registrasi Permohonan Masuk (Tahap 1 — 9%)</h3>
+          <p class="text-xs text-slate-300">Petugas Pencatat: <strong id="newReqUserLabel" class="text-amber-400">@Petugas</strong></p>
+        </div>
+        <button type="button" onclick="hideModal('newRequestModal')" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="newRequestForm" onsubmit="submitNewRequest(event)" class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reqNomorSurat" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nomor Surat Masuk *</label>
+            <input type="text" id="reqNomorSurat" required placeholder="Contoh: B-125/Kemenkeu/2026" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+          <div>
+            <label for="reqTanggal" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tanggal Permohonan *</label>
+            <input type="date" id="reqTanggal" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reqInstansi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Instansi Pemohon *</label>
+            <input type="text" id="reqInstansi" required placeholder="Contoh: Kementerian Keuangan" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+          <div>
+            <label for="reqJenis" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Jenis Peraturan *</label>
+            <select id="reqJenis" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 cursor-pointer">
+              <option value="Undang-Undang (UU)">Undang-Undang (UU)</option>
+              <option value="Peraturan Pemerintah (PP)">Peraturan Pemerintah (PP)</option>
+              <option value="Peraturan Presiden (Perpres)">Peraturan Presiden (Perpres)</option>
+              <option value="Peraturan Menteri Hukum (Permenkum)">Peraturan Menteri Hukum (Permenkum)</option>
+              <option value="Peraturan Menteri / Lembaga">Peraturan Menteri / Lembaga</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="reqJudul" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Judul Peraturan *</label>
+          <textarea id="reqJudul" rows="2" required placeholder="Tuliskan judul lengkap peraturan perundang-undangan..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reqPenerjemah" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Penerjemah PJ (Opsional)</label>
+            <input type="text" id="reqPenerjemah" placeholder="Kosongkan jika menunggu Disposisi" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+          <div>
+            <label for="reqLinkBerkas" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tautan Berkas (Drive/Docs)</label>
+            <input type="url" id="reqLinkBerkas" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+        </div>
+
+        <div>
+          <label for="reqCatatan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Catatan Penerimaan Awal</label>
+          <textarea id="reqCatatan" rows="2" placeholder="Catatan verifikasi awal berkas masuk..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="hideModal('newRequestModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitNewReq" class="px-5 py-2 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Simpan Permohonan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: UPDATE TAHAPAN PENERJEMAHAN (TAHAP 1 S.D. 11)                -->
+  <!-- ===================================================================== -->
+  <div id="updateStageModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 my-6 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="navy-gradient px-6 py-4 text-white flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Update Tahapan Penerjemahan (Tahap 1–11)</h3>
+          <p class="text-xs text-slate-300">ID: <strong id="updRegIdText" class="text-amber-400">REG-...</strong> &bull; Petugas: <strong id="updUserText">@Petugas</strong></p>
+        </div>
+        <button type="button" onclick="hideModal('updateStageModal')" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="updateStageForm" onsubmit="submitUpdateStage(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="updIdPermohonan">
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div id="updInstansiText" class="text-[11px] font-bold uppercase text-slate-500">Instansi</div>
+          <div id="updJudulText" class="text-sm font-bold text-slate-900 mt-0.5">Judul Peraturan</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="updKodeTahap" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Pilih Tahapan Kerja (1 s.d. 11) *</label>
+            <select id="updKodeTahap" required onchange="onUpdateStageChanged()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700 cursor-pointer"></select>
+          </div>
+          <div>
+            <label for="updStatusTahap" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Status Tahap *</label>
+            <select id="updStatusTahap" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700 cursor-pointer">
+              <option value="Proses">Proses</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="updPenerjemah" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Penerjemah Penanggung Jawab</label>
+            <input type="text" id="updPenerjemah" placeholder="Nama Penerjemah PJ" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+          <div>
+            <label for="updLinkDokumen" id="updLinkDocLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tautan Dokumen Tahap (Docs/Drive)</label>
+            <input type="url" id="updLinkDokumen" placeholder="https://docs.google.com/..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+        </div>
+
+        <div>
+          <label for="updCatatan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Catatan Tindak Lanjut *</label>
+          <textarea id="updCatatan" rows="3" required placeholder="Tuliskan hasil verifikasi, matriks, hasil rapat, paraf Dirjen PP, atau tautan publikasi..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="hideModal('updateStageModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitUpdStage" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-700 hover:bg-blue-800 text-white cursor-pointer">Simpan Pembaruan Tahap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: DETAIL TIMELINE 11 TAHAP & AUDIT TRAIL                       -->
+  <!-- ===================================================================== -->
+  <div id="detailTimelineModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-200 my-6 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="navy-gradient px-6 py-4 text-white flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="detRegIdBadge" class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-500 text-slate-950">REG-...</span>
+            <span id="detJenisLabel" class="text-xs text-slate-300">Jenis Peraturan</span>
+          </div>
+          <h3 id="detJudulLabel" class="text-sm sm:text-base font-bold text-white mt-0.5 line-clamp-1">Judul Peraturan</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="printSingleDetailReport()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Cetak Lembar Kendali</span>
+          </button>
+          <button type="button" onclick="hideModal('detailTimelineModal')" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 bg-slate-50">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div>
+            <span class="text-slate-400 font-semibold uppercase block">Nomor &amp; Tgl Surat</span>
+            <span id="detNomorSuratLabel" class="font-bold text-slate-800 mt-0.5 block">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400 font-semibold uppercase block">Instansi Pemohon</span>
+            <span id="detInstansiLabel" class="font-bold text-slate-800 mt-0.5 block">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400 font-semibold uppercase block">Penerjemah PJ</span>
+            <span id="detPenerjemahLabel" class="font-bold text-blue-700 mt-0.5 block">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400 font-semibold uppercase block">Update Terakhir</span>
+            <span id="detLastUpdatedLabel" class="font-bold text-slate-800 mt-0.5 block">-</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">Peta Jalan 11 Tahapan &amp; Tautan Dokumen</h4>
+            <div id="detElevenStagesList" class="space-y-2"></div>
+          </div>
+          <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">Log Riwayat Perubahan (Audit Trail)</h4>
+            <div id="detAuditLogsList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: TAMBAH / EDIT RENCANA KINERJA & JADWAL RAPAT                 -->
+  <!-- ===================================================================== -->
+  <div id="rencanaModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 my-6 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="navy-gradient px-6 py-4 text-white flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <h3 id="rkModalHeading" class="text-base sm:text-lg font-bold">Tambah Rencana Kinerja &amp; Jadwal Rapat</h3>
+          <p class="text-xs text-slate-300">Petugas: <strong id="rkUserLabel" class="text-amber-400">@Petugas</strong></p>
+        </div>
+        <button type="button" onclick="hideModal('rencanaModal')" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="rencanaForm" onsubmit="submitRencanaForm(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="rkEditId">
+
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+          <label for="rkSelectMonitoring" class="block text-[11px] font-bold uppercase tracking-wider text-indigo-900">
+            Pilih Cepat dari Daftar Monitoring Peraturan (Opsional — Otomatis Isi Nama Peraturan &amp; Instansi)
+          </label>
+          <select id="rkSelectMonitoring" onchange="onSelectMonitoringForRencana()" class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer">
+            <option value="">-- Ketik Manual atau Pilih Peraturan dari Monitoring --</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="rkNamaPeraturan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Peraturan *</label>
+          <textarea id="rkNamaPeraturan" rows="2" required placeholder="Contoh: Peraturan Menteri Hukum Nomor 14 Tahun 2025 tentang Tata Cara Pengesahan Badan Hukum Perseroan Terbatas" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"></textarea>
+        </div>
+
+        <div>
+          <label for="rkNamaInstansi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Instansi *</label>
+          <input type="text" id="rkNamaInstansi" required placeholder="Contoh: Direktorat Jenderal Administrasi Hukum Umum / Kementerian Keuangan" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="rkTanggalIso" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Hari / Tanggal Rapat *</label>
+            <input type="date" id="rkTanggalIso" required onchange="updateHariTanggalPreview()" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            <span id="rkHariPreviewText" class="block text-xs font-bold text-indigo-700 mt-1">Hari / Tanggal: -</span>
+          </div>
+          <div>
+            <label for="rkWaktuRapat" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Waktu / Pukul *</label>
+            <input type="text" id="rkWaktuRapat" required placeholder="Contoh: 09.30 WIB - Selesai" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="rkTempatRapat" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tempat Rapat (Ruangan Luring / Tautan Daring) *</label>
+            <input type="text" id="rkTempatRapat" required placeholder="Contoh: Ruang Rapat Lt. 4 Ditjen PP / Zoom Meeting" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+          </div>
+          <div>
+            <label for="rkStatusRencana" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Status *</label>
+            <select id="rkStatusRencana" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer">
+              <option value="Terjadwal">Terjadwal</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Ditunda">Ditunda</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="rkAgendaTarget" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Agenda / Target Kinerja *</label>
+          <textarea id="rkAgendaTarget" rows="2" required placeholder="Contoh: Pembahasan matriks terjemahan Pasal 1 s.d. Pasal 30 bersama tim pemrakarsa..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="hideModal('rencanaModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitRencana" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Simpan Rencana Kinerja</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: PRATINJAU CETAK LAPORAN MONITORING (A4 LANDSCAPE / PORTRAIT)  -->
+  <!-- ===================================================================== -->
+  <div id="printMonitoringModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full border border-slate-200 my-6 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="navy-gradient px-6 py-4 text-white flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Pratinjau &amp; Cetak Laporan Monitoring Penerjemahan</h3>
+          <p class="text-xs text-slate-300">Pilih cakupan data, orientasi kertas A4, dan pejabat penandatangan</p>
+        </div>
+        <button type="button" onclick="hideModal('printMonitoringModal')" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label for="printScopeSelect" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Cakupan Data</label>
+          <select id="printScopeSelect" onchange="refreshPrintMonitoringPreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+            <option value="FILTERED">Sesuai Filter Aktif</option>
+            <option value="ALL">Seluruh Data Terdaftar</option>
+          </select>
+        </div>
+        <div>
+          <label for="printOrientSelect" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Orientasi Kertas A4</label>
+          <select id="printOrientSelect" onchange="refreshPrintMonitoringPreview()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+            <option value="landscape">A4 Landscape (Mendatar)</option>
+            <option value="portrait">A4 Portrait (Tegak)</option>
+          </select>
+        </div>
+        <div>
+          <label for="printSignerTitle" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Jabatan Penandatangan</label>
+          <input type="text" id="printSignerTitle" oninput="refreshPrintMonitoringPreview()" value="Koordinator / Ketua Tim Penerjemahan" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
+          <label for="printSignerName" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nama Pejabat Mengetahui</label>
+          <input type="text" id="printSignerName" oninput="refreshPrintMonitoringPreview()" placeholder="Nama & NIP Pejabat" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs">
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto bg-slate-200/70 flex-1">
+        <div id="printMonitoringPreviewPaper" class="bg-white border border-slate-300 shadow-md p-6 mx-auto"></div>
+      </div>
+
+      <div class="px-6 py-4 bg-white border-t border-slate-200 flex justify-between items-center gap-3">
+        <span class="text-xs text-slate-500">Pilih tujuan <strong>Save as PDF</strong> pada dialog cetak untuk menyimpan file PDF.</span>
+        <div class="flex gap-2">
+          <button type="button" onclick="hideModal('printMonitoringModal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Tutup</button>
+          <button type="button" onclick="executePrintMonitoring()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-2 cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4 text-amber-400"></i>
+            <span>Cetak Sekarang / Simpan PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: KONEKSI DATABASE GOOGLE APPS SCRIPT & KODE.GS                -->
+  <!-- ===================================================================== -->
+  <div id="databaseModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 my-6 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="navy-gradient px-6 py-4 text-white flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Koneksi Database Google Sheets &amp; Apps Script</h3>
+          <p class="text-xs text-slate-300">Hubungkan ke URL Web App (`.../exec`) atau gunakan Mode Demo Lokal</p>
+        </div>
+        <button type="button" onclick="hideModal('databaseModal')" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div>
+          <label for="apiUrlInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+            URL Web App Google Apps Script (`.../exec`)
+          </label>
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
+          <p class="text-[11px] text-slate-500 mt-1">
+            Kosongkan URL untuk menjalankan <strong>Mode Demo Lokal</strong> (tersimpan otomatis di <code>localStorage</code> browser Anda).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="saveAndTestApiUrl()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">Simpan &amp; Uji Koneksi</button>
+          <button type="button" onclick="switchToLocalDemo()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl cursor-pointer">Gunakan Mode Demo Lokal</button>
+          <button type="button" onclick="resetDemoSeedData()" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-medium rounded-xl cursor-pointer">Reset Data Contoh</button>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-slate-700">Kode Backend Google Apps Script (`Kode.gs`)</span>
+            <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span>Salin Kode.gs</span>
+            </button>
+          </div>
+          <pre id="appsScriptSourcePre" class="bg-slate-900 text-slate-100 p-3 rounded-xl text-[11px] overflow-x-auto font-mono max-h-52 leading-relaxed">const SHEET_UTAMA = 'Monitoring_Peraturan';
+const SHEET_LOG = 'Log_Riwayat_Tahapan';
+const SHEET_RENCANA = 'Rencana_Kinerja';
+
+const DAFTAR_TAHAPAN = [
+  { kode: 1, nama: 'Permohonan Masuk', progress: 9, colLink: 11 },
+  { kode: 2, nama: 'Disposisi', progress: 18, colLink: 12 },
+  { kode: 3, nama: 'Verifikasi', progress: 27, colLink: 11 },
+  { kode: 4, nama: 'Penyuntingan Matrix Penerjemahan', progress: 36, colLink: 13 },
+  { kode: 5, nama: 'Pembahasan / Rapat', progress: 45, colLink: 14 },
+  { kode: 6, nama: 'Hasil Rapat', progress: 55, colLink: 14 },
+  { kode: 7, nama: 'Permohonan Paraf Dirjen PP', progress: 64, colLink: 15 },
+  { kode: 8, nama: 'Hasil Paraf', progress: 73, colLink: 16 },
+  { kode: 9, nama: 'Pengesahan Terjemahan Resmi Dirjen PP', progress: 82, colLink: 17 },
+  { kode: 10, nama: 'Penyampaian Hasil Terjemahan Resmi', progress: 91, colLink: 17 },
+  { kode: 11, nama: 'Publikasi Website', progress: 100, colLink: 18 }
+];
+
+function setupDatabaseOtomatis() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s1 = ss.getSheetByName(SHEET_UTAMA) || ss.getSheets()[0];
+  s1.setName(SHEET_UTAMA);
+  s1.getRange(1, 1, 1, 19).setValues([[
+    'ID_Permohonan','Nomor_Surat_Masuk','Tanggal_Permohonan','Instansi_Pemohon',
+    'Judul_Peraturan','Jenis_Peraturan','Penerjemah_PJ','Tahap_Saat_Ini',
+    'Status_Tahap','Persentase_Progress','Link_Berkas_Permohonan','Link_Disposisi',
+    'Link_Matrix_Penerjemahan','Link_Hasil_Rapat','Link_Permohonan_Paraf',
+    'Link_Hasil_Paraf','Link_Pengesahan_Dirjen','Link_Publikasi_JDIHN','Last_Updated_By'
+  ]]);
+  let s2 = ss.getSheetByName(SHEET_LOG) || ss.insertSheet(SHEET_LOG);
+  s2.getRange(1, 1, 1, 9).setValues([[
+    'Log_ID','ID_Permohonan','Waktu_Update','Tahap_Sebelumnya',
+    'Tahap_Baru','Status_Tahap','Catatan_Tindak_Lanjut','Link_Dokumen_Tahap','Username_Petugas'
+  ]]);
+  let s3 = ss.getSheetByName(SHEET_RENCANA) || ss.insertSheet(SHEET_RENCANA);
+  s3.getRange(1, 1, 1, 11).setValues([[
+    'ID_Rencana','ID_Permohonan','Nama_Peraturan','Nama_Instansi',
+    'Hari_Tanggal','Tanggal_ISO','Waktu_Rapat','Tempat_Rapat','Agenda_Target','Status_Rencana','Created_By'
+  ]]);
+}
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const dataUtama = getRowsObj(ss.getSheetByName(SHEET_UTAMA));
+  const dataLog = getRowsObj(ss.getSheetByName(SHEET_LOG));
+  const dataRencana = getRowsObj(ss.getSheetByName(SHEET_RENCANA));
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'success',
+    data: dataUtama.reverse(),
+    logs: dataLog.reverse(),
+    rencana: dataRencana.reverse()
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const p = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const s1 = ss.getSheetByName(SHEET_UTAMA);
+    const s2 = ss.getSheetByName(SHEET_LOG);
+    const s3 = ss.getSheetByName(SHEET_RENCANA);
+    const ts = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
+    const user = p.username || 'Sistem';
+
+    if (p.action === 'create_permohonan') {
+      const id = 'REG-' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMMdd') + '-' + Math.floor(100 + Math.random() * 900);
+      s1.appendRow([id, p.nomor_surat, p.tanggal_permohonan, p.instansi_pemohon, p.judul_peraturan, p.jenis_peraturan, p.penerjemah_pj || 'Belum Ditunjuk', 'Permohonan Masuk', 'Proses', '9%', p.link_berkas || '', '', '', '', '', '', '', '', `${ts} (${user})`]);
+      s2.appendRow(['LOG-' + Date.now(), id, ts, '-', 'Permohonan Masuk', 'Proses', p.catatan || 'Permohonan baru diterima', p.link_berkas || '', user]);
+      return jsonOut({ status: 'success', id_permohonan: id });
+    }
+
+    if (p.action === 'update_tahap') {
+      const rows = s1.getDataRange().getValues();
+      const info = DAFTAR_TAHAPAN.find(t => t.kode == p.kode_tahap);
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i][0] === p.id_permohonan) {
+          const r = i + 1;
+          const lama = rows[i][7];
+          if (p.penerjemah_pj) s1.getRange(r, 7).setValue(p.penerjemah_pj);
+          s1.getRange(r, 8).setValue(info.nama);
+          s1.getRange(r, 9).setValue(p.status_tahap);
+          s1.getRange(r, 10).setValue(info.progress + '%');
+          if (p.link_dokumen) s1.getRange(r, info.colLink).setValue(p.link_dokumen);
+          s1.getRange(r, 19).setValue(`${ts} (${user})`);
+          s2.appendRow(['LOG-' + Date.now(), p.id_permohonan, ts, lama, info.nama, p.status_tahap, p.catatan || '', p.link_dokumen || '', user]);
+          return jsonOut({ status: 'success' });
+        }
+      }
+    }
+
+    if (p.action === 'delete_permohonan') {
+      const rows = s1.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i][0] === p.id_permohonan) { s1.deleteRow(i + 1); return jsonOut({ status: 'success' }); }
+      }
+    }
+
+    if (p.action === 'create_rencana') {
+      const idRk = 'RK-' + Date.now();
+      s3.appendRow([idRk, p.id_permohonan || '-', p.nama_peraturan, p.nama_instansi, p.hari_tanggal, p.tanggal_iso || '', p.waktu_rapat || '-', p.tempat_rapat, p.agenda_target || '-', p.status_rencana || 'Terjadwal', user]);
+      return jsonOut({ status: 'success', id_rencana: idRk });
+    }
+
+    if (p.action === 'update_rencana') {
+      const rows = s3.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i][0] === p.id_rencana) {
+          s3.getRange(i + 1, 2, 1, 9).setValues([[p.id_permohonan || '-', p.nama_peraturan, p.nama_instansi, p.hari_tanggal, p.tanggal_iso || '', p.waktu_rapat || '-', p.tempat_rapat, p.agenda_target || '-', p.status_rencana || 'Terjadwal']]);
+          return jsonOut({ status: 'success' });
+        }
+      }
+    }
+
+    if (p.action === 'update_status_rencana') {
+      const rows = s3.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i][0] === p.id_rencana) { s3.getRange(i + 1, 10).setValue(p.status_rencana); return jsonOut({ status: 'success' }); }
+      }
+    }
+
+    if (p.action === 'delete_rencana') {
+      const rows = s3.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i][0] === p.id_rencana) { s3.deleteRow(i + 1); return jsonOut({ status: 'success' }); }
+      }
+    }
+
+    return jsonOut({ status: 'error', message: 'Aksi tidak valid' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getRowsObj(sheet) {
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length <= 1) return [];
+  const h = rows[0];
+  return rows.slice(1).map(r => { const o = {}; h.forEach((k, i) => o[k] = r[i]); return o; });
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 7: KONFIRMASI HAPUS                                             -->
+  <!-- ===================================================================== -->
+  <div id="confirmDeleteModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-slate-200">
+      <div class="w-11 h-11 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 id="confirmDelTitle" class="text-lg font-bold text-slate-900 mb-1">Hapus Data?</h3>
+      <p class="text-sm text-slate-600 mb-5">Data <strong id="confirmDelName" class="text-slate-900">...</strong> akan dihapus permanen. Lanjutkan?</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="hideModal('confirmDeleteModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Batal</button>
+        <button type="button" onclick="executeConfirmedDelete()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT UTAMA (LENGKAP & TERINTEGRASI)                             -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. MASTER 11 TAHAPAN KERJA DITJEN PP
+    // =========================================================================
+    const DAFTAR_TAHAPAN = [
+      { kode: 1, nama: 'Permohonan Masuk', short: '1. Permohonan Masuk', progress: 9, linkField: 'Link_Berkas_Permohonan', linkLabel: 'Tautan Berkas Permohonan' },
+      { kode: 2, nama: 'Disposisi', short: '2. Disposisi', progress: 18, linkField: 'Link_Disposisi', linkLabel: 'Tautan Lembar Disposisi' },
+      { kode: 3, nama: 'Verifikasi', short: '3. Verifikasi', progress: 27, linkField: 'Link_Berkas_Permohonan', linkLabel: 'Tautan Berkas Terverifikasi' },
+      { kode: 4, nama: 'Penyuntingan Matrix Penerjemahan', short: '4. Matrix Penerjemahan', progress: 36, linkField: 'Link_Matrix_Penerjemahan', linkLabel: 'Tautan Matrix Penerjemahan (Docs)' },
+      { kode: 5, nama: 'Pembahasan / Rapat', short: '5. Pembahasan / Rapat', progress: 45, linkField: 'Link_Hasil_Rapat', linkLabel: 'Tautan Undangan / Bahan Rapat' },
+      { kode: 6, nama: 'Hasil Rapat', short: '6. Hasil Rapat', progress: 55, linkField: 'Link_Hasil_Rapat', linkLabel: 'Tautan Notulensi & Hasil Rapat' },
+      { kode: 7, nama: 'Permohonan Paraf Dirjen PP', short: '7. Permohonan Paraf', progress: 64, linkField: 'Link_Permohonan_Paraf', linkLabel: 'Tautan Nota Dinas Permohonan Paraf' },
+      { kode: 8, nama: 'Hasil Paraf', short: '8. Hasil Paraf', progress: 73, linkField: 'Link_Hasil_Paraf', linkLabel: 'Tautan Naskah Hasil Paraf' },
+      { kode: 9, nama: 'Pengesahan Terjemahan Resmi Dirjen PP', short: '9. Pengesahan Dirjen PP', progress: 82, linkField: 'Link_Pengesahan_Dirjen', linkLabel: 'Tautan Terjemahan Resmi Tersahkan' },
+      { kode: 10, nama: 'Penyampaian Hasil Terjemahan Resmi', short: '10. Penyampaian Resmi', progress: 91, linkField: 'Link_Pengesahan_Dirjen', linkLabel: 'Tautan Surat Pengantar Penyampaian' },
+      { kode: 11, nama: 'Publikasi Website', short: '11. Publikasi Website', progress: 100, linkField: 'Link_Publikasi_JDIHN', linkLabel: 'Tautan Publikasi Website / JDIHN' }
+    ];
+
+    // =========================================================================
+    // 2. DATA CONTOH REALISTIS (MONITORING 11 TAHAPAN + RENCANA KINERJA)
+    // =========================================================================
+    const SEED_MONITORING = [
+      {
+        ID_Permohonan: 'REG-20261118-104',
+        Nomor_Surat_Masuk: 'B-892/M.SESNEG/D-1/HK.00/11/2026',
+        Tanggal_Permohonan: '2026-11-18',
+        Instansi_Pemohon: 'Kementerian Sekretariat Negara',
+        Judul_Peraturan: 'Peraturan Pemerintah Nomor 28 Tahun 2024 tentang Peraturan Pelaksanaan Undang-Undang Kesehatan',
+        Jenis_Peraturan: 'Peraturan Pemerintah (PP)',
+        Penerjemah_PJ: 'Agus Bachtiar, S.H., M.Hum.',
+        Tahap_Saat_Ini: 'Publikasi Website',
+        Status_Tahap: 'Selesai',
+        Persentase_Progress: '100%',
+        Link_Berkas_Permohonan: 'https://drive.google.com/drive/folders/demo-permohonan-104',
+        Link_Disposisi: 'https://drive.google.com/file/d/demo-disposisi-104',
+        Link_Matrix_Penerjemahan: 'https://docs.google.com/document/d/demo-matrix-104',
+        Link_Hasil_Rapat: 'https://docs.google.com/document/d/demo-rapat-104',
+        Link_Permohonan_Paraf: 'https://drive.google.com/file/d/demo-paraf-104',
+        Link_Hasil_Paraf: 'https://drive.google.com/file/d/demo-hasil-paraf-104',
+        Link_Pengesahan_Dirjen: 'https://drive.google.com/file/d/demo-sah-104',
+        Link_Publikasi_JDIHN: 'https://peraturan.go.id/terjemahan-resmi-pp-28-2024',
+        Last_Updated_By: '2026-12-08 14:20:00 (Subdit_Publikasi)'
+      },
+      {
+        ID_Permohonan: 'REG-20261125-219',
+        Nomor_Surat_Masuk: 'S-415/MK.01/2026',
+        Tanggal_Permohonan: '2026-11-25',
+        Instansi_Pemohon: 'Kementerian Keuangan',
+        Judul_Peraturan: 'Peraturan Menteri Keuangan Nomor 81 Tahun 2024 tentang Ketentuan Perpajakan dalam Rangka Pelaksanaan Sistem Inti Administrasi Perpajakan',
+        Jenis_Peraturan: 'Peraturan Menteri / Lembaga',
+        Penerjemah_PJ: 'Rina Marlina, S.S., M.H.',
+        Tahap_Saat_Ini: 'Permohonan Paraf Dirjen PP',
+        Status_Tahap: 'Proses',
+        Persentase_Progress: '64%',
+        Link_Berkas_Permohonan: 'https://drive.google.com/drive/folders/demo-permohonan-219',
+        Link_Disposisi: 'https://drive.google.com/file/d/demo-disposisi-219',
+        Link_Matrix_Penerjemahan: 'https://docs.google.com/document/d/demo-matrix-219',
+        Link_Hasil_Rapat: 'https://docs.google.com/document/d/demo-rapat-219',
+        Link_Permohonan_Paraf: 'https://drive.google.com/file/d/demo-paraf-219',
+        Link_Hasil_Paraf: '',
+        Link_Pengesahan_Dirjen: '',
+        Link_Publikasi_JDIHN: '',
+        Last_Updated_By: '2026-12-09 10:15:00 (Verifikator_PP)'
+      },
+      {
+        ID_Permohonan: 'REG-20261202-308',
+        Nomor_Surat_Masuk: 'HK.01.02/MENHUM/512/2026',
+        Tanggal_Permohonan: '2026-12-02',
+        Instansi_Pemohon: 'Direktorat Jenderal Administrasi Hukum Umum',
+        Judul_Peraturan: 'Peraturan Menteri Hukum Nomor 14 Tahun 2025 tentang Tata Cara Pengesahan Badan Hukum Perseroan Terbatas',
+        Jenis_Peraturan: 'Peraturan Menteri Hukum (Permenkum)',
+        Penerjemah_PJ: 'Dimas Pratama, S.H.',
+        Tahap_Saat_Ini: 'Penyuntingan Matrix Penerjemahan',
+        Status_Tahap: 'Revisi',
+        Persentase_Progress: '36%',
+        Link_Berkas_Permohonan: 'https://drive.google.com/drive/folders/demo-permohonan-308',
+        Link_Disposisi: 'https://drive.google.com/file/d/demo-disposisi-308',
+        Link_Matrix_Penerjemahan: 'https://docs.google.com/document/d/demo-matrix-308',
+        Link_Hasil_Rapat: '',
+        Link_Permohonan_Paraf: '',
+        Link_Hasil_Paraf: '',
+        Link_Pengesahan_Dirjen: '',
+        Link_Publikasi_JDIHN: '',
+        Last_Updated_By: '2026-12-09 16:40:00 (Penerjemah_Ahli)'
+      }
+    ];
+
+    const SEED_LOGS = [
+      {
+        Log_ID: 'LOG-104-1',
+        ID_Permohonan: 'REG-20261118-104',
+        Waktu_Update: '2026-12-08 14:20:00',
+        Tahap_Sebelumnya: 'Penyampaian Hasil Terjemahan Resmi',
+        Tahap_Baru: 'Publikasi Website',
+        Status_Tahap: 'Selesai',
+        Catatan_Tindak_Lanjut: 'Salinan terjemahan resmi PP Kesehatan telah disampaikan ke Kemensetneg dan ditayangkan pada portal resmi.',
+        Link_Dokumen_Tahap: 'https://peraturan.go.id/terjemahan-resmi-pp-28-2024',
+        Username_Petugas: 'Subdit_Publikasi'
+      },
+      {
+        Log_ID: 'LOG-219-1',
+        ID_Permohonan: 'REG-20261125-219',
+        Waktu_Update: '2026-12-09 10:15:00',
+        Tahap_Sebelumnya: 'Hasil Rapat',
+        Tahap_Baru: 'Permohonan Paraf Dirjen PP',
+        Status_Tahap: 'Proses',
+        Catatan_Tindak_Lanjut: 'Matrix hasil rapat pembahasan Coretax bersama Kemenkeu telah difinalisasi dan diajukan paraf Dirjen PP.',
+        Link_Dokumen_Tahap: 'https://drive.google.com/file/d/demo-paraf-219',
+        Username_Petugas: 'Verifikator_PP'
+      },
+      {
+        Log_ID: 'LOG-308-1',
+        ID_Permohonan: 'REG-20261202-308',
+        Waktu_Update: '2026-12-09 16:40:00',
+        Tahap_Sebelumnya: 'Verifikasi',
+        Tahap_Baru: 'Penyuntingan Matrix Penerjemahan',
+        Status_Tahap: 'Revisi',
+        Catatan_Tindak_Lanjut: 'Penyuntingan padanan istilah hukum korporasi dalam matriks dua kolom (ID-EN) sebelum rapat pembahasan.',
+        Link_Dokumen_Tahap: 'https://docs.google.com/document/d/demo-matrix-308',
+        Username_Petugas: 'Penerjemah_Ahli'
+      }
+    ];
+
+    const SEED_RENCANA = [
+      {
+        ID_Rencana: 'RK-20261210-01',
+        ID_Permohonan: 'REG-20261202-308',
+        Nama_Peraturan: 'Peraturan Menteri Hukum Nomor 14 Tahun 2025 tentang Tata Cara Pengesahan Badan Hukum Perseroan Terbatas',
+        Nama_Instansi: 'Direktorat Jenderal Administrasi Hukum Umum',
+        Hari_Tanggal: 'Kamis, 10 Desember 2026',
+        Tanggal_ISO: '2026-12-10',
+        Waktu_Rapat: '09.30 WIB - Selesai',
+        Tempat_Rapat: 'Ruang Rapat Lantai 4 Gedung Ditjen PP, Kuningan',
+        Agenda_Target: 'Pembahasan penyuntingan matriks terjemahan Bab I s.d. Bab III bersama tim perancang Ditjen AHU.',
+        Status_Rencana: 'Terjadwal',
+        Created_By: 'Admin_TU'
+      },
+      {
+        ID_Rencana: 'RK-20261214-02',
+        ID_Permohonan: 'REG-20261125-219',
+        Nama_Peraturan: 'Peraturan Menteri Keuangan Nomor 81 Tahun 2024 tentang Ketentuan Perpajakan dalam Rangka Pelaksanaan Sistem Inti Administrasi Perpajakan',
+        Nama_Instansi: 'Kementerian Keuangan',
+        Hari_Tanggal: 'Senin, 14 Desember 2026',
+        Tanggal_ISO: '2026-12-14',
+        Waktu_Rapat: '13.30 WIB - 16.00 WIB',
+        Tempat_Rapat: 'Zoom Meeting (Daring)',
+        Agenda_Target: 'Koordinasi penyampaian hasil terjemahan resmi Coretax pasca-pengesahan Dirjen PP.',
+        Status_Rencana: 'Terjadwal',
+        Created_By: 'Verifikator_PP'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & PENYIMPANAN PERSISTEN
+    // =========================================================================
+    const KEYS = {
+      USER: 'simon_pp_v4_user',
+      API: 'simon_pp_v4_api',
+      MON: 'simon_pp_v4_monitoring',
+      LOG: 'simon_pp_v4_logs',
+      RK: 'simon_pp_v4_rencana'
+    };
+
+    let currentUser = localStorage.getItem(KEYS.USER) || '';
+    let apiUrl = localStorage.getItem(KEYS.API) || '';
+    let monitoringList = [];
+    let logsList = [];
+    let rencanaList = [];
+    let activeStageFilter = 'ALL';
+    let currentDetailItem = null;
+    let deleteTargetState = null;
+
+    // =========================================================================
+    // 4. MANAJEMEN MODAL (BEBAS KONFLIK HIDDEN/FLEX)
+    // =========================================================================
+    function showModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function hideModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 5. LOGIN & IDENTITAS PETUGAS
+    // =========================================================================
+    function checkLoginState() {
+      const userLabel = document.getElementById('headerUserLabel');
+      const userAvatar = document.getElementById('headerUserAvatar');
+      if (!currentUser) {
+        showModal('loginModal');
+        const inp = document.getElementById('usernameInput');
+        if (inp) setTimeout(() => inp.focus(), 60);
+      } else {
+        hideModal('loginModal');
+        if (userLabel) userLabel.textContent = `@${currentUser}`;
+        if (userAvatar) userAvatar.textContent = currentUser.charAt(0).toUpperCase();
+      }
+    }
+
+    window.processLogin = function() {
+      const inp = document.getElementById('usernameInput');
+      const err = document.getElementById('loginErrorMsg');
+      const val = inp ? inp.value.trim().replace(/^@+/, '') : '';
+
+      if (!val || val.length < 2) {
+        if (err) err.classList.remove('hidden');
+        if (inp) inp.focus();
+        return;
+      }
+
+      if (err) err.classList.add('hidden');
+      currentUser = val;
+      localStorage.setItem(KEYS.USER, currentUser);
+      checkLoginState();
+      renderAllUI();
+      showToast(`Selamat bertugas, @${currentUser}!`, 'success');
+    };
+
+    window.handleLoginForm = function(e) {
+      if (e) e.preventDefault();
+      window.processLogin();
+    };
+
+    window.quickLogin = function(preset) {
+      const inp = document.getElementById('usernameInput');
+      if (inp) inp.value = preset;
+      window.processLogin();
+    };
+
+    window.logoutUser = function() {
+      currentUser = '';
+      localStorage.removeItem(KEYS.USER);
+      const inp = document.getElementById('usernameInput');
+      if (inp) inp.value = '';
+      checkLoginState();
+    };
+
+    // =========================================================================
+    // 6. SINKRONISASI BACKEND APPS SCRIPT & MODE DEMO LOKAL
+    // =========================================================================
+    function loadLocalDemoData() {
+      try {
+        const m = localStorage.getItem(KEYS.MON);
+        const l = localStorage.getItem(KEYS.LOG);
+        const r = localStorage.getItem(KEYS.RK);
+
+        monitoringList = m ? JSON.parse(m) : JSON.parse(JSON.stringify(SEED_MONITORING));
+        logsList = l ? JSON.parse(l) : JSON.parse(JSON.stringify(SEED_LOGS));
+        rencanaList = r ? JSON.parse(r) : JSON.parse(JSON.stringify(SEED_RENCANA));
+
+        if (!Array.isArray(monitoringList)) monitoringList = JSON.parse(JSON.stringify(SEED_MONITORING));
+        if (!Array.isArray(logsList)) logsList = JSON.parse(JSON.stringify(SEED_LOGS));
+        if (!Array.isArray(rencanaList)) rencanaList = JSON.parse(JSON.stringify(SEED_RENCANA));
+      } catch (e) {
+        monitoringList = JSON.parse(JSON.stringify(SEED_MONITORING));
+        logsList = JSON.parse(JSON.stringify(SEED_LOGS));
+        rencanaList = JSON.parse(JSON.stringify(SEED_RENCANA));
+      }
+      saveLocalDemoData();
+    }
+
+    function saveLocalDemoData() {
+      localStorage.setItem(KEYS.MON, JSON.stringify(monitoringList));
+      localStorage.setItem(KEYS.LOG, JSON.stringify(logsList));
+      localStorage.setItem(KEYS.RK, JSON.stringify(rencanaList));
+    }
+
+    function setConnectionStatus(status) {
+      const badge = document.getElementById('connectionStatusBadge');
+      if (!badge) return;
+      if (status === 'online') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Terhubung: Google Sheets';
+      } else if (status === 'error') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/20 text-red-300 border border-red-400/30';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Gagal API (Mode Lokal)';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Mode Demo Lokal';
+      }
+    }
+
+    window.syncFromBackend = async function(notify) {
+      const spin = document.getElementById('syncSpinnerIcon');
+      if (spin) spin.classList.add('animate-spin');
+
+      if (!apiUrl) {
+        loadLocalDemoData();
+        setConnectionStatus('demo');
+        renderAllUI();
+        if (spin) spin.classList.remove('animate-spin');
+        if (notify) showToast('Mode Demo Lokal aktif (data tersimpan di browser).', 'info');
+        return;
+      }
+
+      try {
+        const res = await fetch(apiUrl);
+        const json = await res.json();
+        if (json.status === 'success') {
+          monitoringList = Array.isArray(json.data) ? json.data : [];
+          logsList = Array.isArray(json.logs) ? json.logs : [];
+          rencanaList = Array.isArray(json.rencana) ? json.rencana : (Array.isArray(json.rencana_kinerja) ? json.rencana_kinerja : []);
+          setConnectionStatus('online');
+          renderAllUI();
+          if (notify) showToast('Data berhasil disinkronkan dari Google Sheets!', 'success');
+        } else {
+          throw new Error(json.message || 'Gagal menarik data');
+        }
+      } catch (err) {
+        console.error(err);
+        loadLocalDemoData();
+        setConnectionStatus('error');
+        renderAllUI();
+        if (notify) showToast('Gagal terhubung ke Apps Script, menampilkan data lokal.', 'error');
+      } finally {
+        if (spin) spin.classList.remove('animate-spin');
+      }
+    };
+
+    // =========================================================================
+    // 7. NAVIGASI TAB UTAMA & RENDER BANNER RAPAT TERDEKAT
+    // =========================================================================
+    window.switchMainView = function(viewName) {
+      const secMon = document.getElementById('viewMonitoringSection');
+      const secRk = document.getElementById('viewRencanaSection');
+      const btnMon = document.getElementById('navTabMonitoring');
+      const btnRk = document.getElementById('navTabRencana');
+
+      if (viewName === 'rencana') {
+        secMon.classList.add('hidden');
+        secRk.classList.remove('hidden');
+
+        btnRk.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-700 text-white shadow-sm transition flex items-center justify-center gap-2.5 cursor-pointer';
+        btnMon.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition flex items-center justify-center gap-2.5 cursor-pointer';
+        renderRencanaTable();
+      } else {
+        secRk.classList.add('hidden');
+        secMon.classList.remove('hidden');
+
+        btnMon.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white shadow-sm transition flex items-center justify-center gap-2.5 cursor-pointer';
+        btnRk.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition flex items-center justify-center gap-2.5 cursor-pointer';
+        renderMonitoringTable();
+      }
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function renderUpcomingMeetingBanner() {
+      const dateBadge = document.getElementById('bannerMeetingDateBadge');
+      const titleEl = document.getElementById('bannerMeetingTitle');
+      const metaEl = document.getElementById('bannerMeetingMeta');
+      if (!dateBadge || !titleEl || !metaEl) return;
+
+      const scheduled = rencanaList.filter(r => r.Status_Rencana === 'Terjadwal');
+      const target = scheduled.length > 0 ? scheduled[0] : rencanaList[0];
+
+      if (!target) {
+        dateBadge.textContent = 'Belum Ada Jadwal';
+        titleEl.textContent = 'Belum ada jadwal rapat rencana kinerja yang tercatat.';
+        metaEl.innerHTML = '<span>Klik "+ Jadwal Baru" untuk menambahkan agenda rapat pembahasan peraturan.</span>';
+        return;
+      }
+
+      const hariTgl = target.Hari_Tanggal || formatIndonesianDateWithDay(target.Tanggal_ISO);
+      dateBadge.textContent = `${hariTgl} • ${target.Waktu_Rapat || '-'}`;
+      titleEl.textContent = target.Nama_Peraturan || '-';
+      metaEl.innerHTML = `
+        <span><strong>Instansi:</strong> ${escapeHtml(target.Nama_Instansi || '-')}</span>
+        <span>&bull;</span>
+        <span><strong>Tempat:</strong> ${escapeHtml(target.Tempat_Rapat || '-')}</span>
+        <span>&bull;</span>
+        <span><strong>Status:</strong> ${escapeHtml(target.Status_Rencana || 'Terjadwal')}</span>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDERING STATISTIK, FILTER & TABEL MONITORING 11 TAHAPAN
+    // =========================================================================
+    function initStageDropdowns() {
+      const monFilterDrop = document.getElementById('monStageDropdown');
+      const updStageDrop = document.getElementById('updKodeTahap');
+
+      if (monFilterDrop) {
+        monFilterDrop.innerHTML = '<option value="ALL">Semua Tahapan (1–11)</option>';
+        DAFTAR_TAHAPAN.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.nama;
+          opt.textContent = `${t.kode}. ${t.nama} (${t.progress}%)`;
+          monFilterDrop.appendChild(opt);
+        });
+      }
+
+      if (updStageDrop) {
+        updStageDrop.innerHTML = '';
+        DAFTAR_TAHAPAN.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = String(t.kode);
+          opt.textContent = `Tahap ${t.kode}: ${t.nama} (${t.progress}%)`;
+          updStageDrop.appendChild(opt);
+        });
+      }
+    }
+
+    function renderAllUI() {
+      updateAllStats();
+      renderUpcomingMeetingBanner();
+      renderStageQuickPills();
+      renderMonitoringTable();
+      renderRencanaTable();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateAllStats() {
+      const total = monitoringList.length;
+      let prosesRapat = 0;
+      let parafSah = 0;
+      let publikasi = 0;
+
+      monitoringList.forEach(item => {
+        const stg = DAFTAR_TAHAPAN.find(t => t.nama === item.Tahap_Saat_Ini);
+        const kode = stg ? stg.kode : 1;
+        if (kode >= 1 && kode <= 6) prosesRapat++;
+        else if (kode >= 7 && kode <= 10) parafSah++;
+        else if (kode === 11) publikasi++;
+      });
+
+      document.getElementById('statTotalPermohonan').textContent = total;
+      document.getElementById('statProsesRapat').textContent = prosesRapat;
+      document.getElementById('statParafPengesahan').textContent = parafSah;
+      document.getElementById('statSelesaiPublikasi').textContent = publikasi;
+      document.getElementById('badgeCountMonitoring').textContent = total;
+
+      // Statistik Rencana Kinerja
+      const rkTotal = rencanaList.length;
+      const rkTerjadwal = rencanaList.filter(r => r.Status_Rencana === 'Terjadwal').length;
+      const rkSelesai = rencanaList.filter(r => r.Status_Rencana === 'Selesai').length;
+
+      document.getElementById('rkCountTotal').textContent = rkTotal;
+      document.getElementById('rkCountTerjadwal').textContent = rkTerjadwal;
+      document.getElementById('rkCountSelesai').textContent = rkSelesai;
+      document.getElementById('badgeCountRencana').textContent = rkTotal;
+    }
+
+    function renderStageQuickPills() {
+      const box = document.getElementById('stageQuickPills');
+      if (!box) return;
+
+      let html = `
+        <button type="button" onclick="selectStagePill('ALL')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
+          activeStageFilter === 'ALL' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+        }">
+          <span>Semua</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] ${activeStageFilter === 'ALL' ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-slate-200 text-slate-700'}">${monitoringList.length}</span>
+        </button>
+      `;
+
+      DAFTAR_TAHAPAN.forEach(t => {
+        const cnt = monitoringList.filter(r => r.Tahap_Saat_Ini === t.nama).length;
+        const active = activeStageFilter === t.nama;
+        html += `
+          <button type="button" onclick="selectStagePill('${t.nama}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer ${
+            active ? 'bg-blue-700 text-white border-blue-700' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">
+            <span>${t.short}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white text-blue-800 font-bold' : 'bg-slate-200 text-slate-700'}">${cnt}</span>
+          </button>
+        `;
+      });
+
+      box.innerHTML = html;
+    }
+
+    window.selectStagePill = function(stageName) {
+      activeStageFilter = stageName;
+      document.getElementById('monStageDropdown').value = stageName;
+      renderStageQuickPills();
+      renderMonitoringTable();
+    };
+
+    window.onStageDropdownChanged = function() {
+      activeStageFilter = document.getElementById('monStageDropdown').value;
+      renderStageQuickPills();
+      renderMonitoringTable();
+    };
+
+    window.resetMonitoringFilters = function() {
+      activeStageFilter = 'ALL';
+      document.getElementById('monSearchInput').value = '';
+      document.getElementById('monStageDropdown').value = 'ALL';
+      document.getElementById('monStatusDropdown').value = 'ALL';
+      renderStageQuickPills();
+      renderMonitoringTable();
+    };
+
+    function getFilteredMonitoringRecords() {
+      const kw = (document.getElementById('monSearchInput')?.value || '').toLowerCase().trim();
+      const st = document.getElementById('monStatusDropdown')?.value || 'ALL';
+
+      return monitoringList.filter(item => {
+        const okStage = activeStageFilter === 'ALL' || item.Tahap_Saat_Ini === activeStageFilter;
+        const okStatus = st === 'ALL' || item.Status_Tahap === st;
+        const okKw = !kw || [
+          item.ID_Permohonan,
+          item.Nomor_Surat_Masuk,
+          item.Judul_Peraturan,
+          item.Instansi_Pemohon,
+          item.Penerjemah_PJ
+        ].some(v => String(v || '').toLowerCase().includes(kw));
+        return okStage && okStatus && okKw;
+      });
+    }
+
+    function renderMonitoringTable() {
+      const tbody = document.getElementById('monitoringTableBody');
+      if (!tbody) return;
+
+      const list = getFilteredMonitoringRecords();
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p-10 text-center text-slate-500 text-sm">
+              Tidak ada data permohonan yang sesuai filter. Klik <strong>+ Input Permohonan Masuk</strong> untuk menambah data baru.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => {
+        const stg = DAFTAR_TAHAPAN.find(t => t.nama === item.Tahap_Saat_Ini) || DAFTAR_TAHAPAN[0];
+        const pct = parseInt(String(item.Persentase_Progress || stg.progress).replace('%', ''), 10) || stg.progress;
+
+        let statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">Proses</span>';
+        if (item.Status_Tahap === 'Selesai') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Selesai</span>';
+        } else if (item.Status_Tahap === 'Revisi') {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Revisi</span>';
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 transition align-top">
+            <td class="py-4 px-4">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-extrabold bg-slate-900 text-amber-400 mb-1">${escapeHtml(item.ID_Permohonan)}</span>
+              <div class="text-xs font-semibold text-slate-800">${escapeHtml(item.Nomor_Surat_Masuk || '-')}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.Tanggal_Permohonan || '-')}</div>
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 mb-1">${escapeHtml(item.Jenis_Peraturan || 'Peraturan')}</span>
+              <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">${escapeHtml(item.Judul_Peraturan)}</div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="font-semibold text-slate-800 text-xs sm:text-sm">${escapeHtml(item.Instansi_Pemohon || '-')}</div>
+              <div class="text-xs text-blue-700 font-medium mt-1">PJ: ${escapeHtml(item.Penerjemah_PJ || 'Belum Ditunjuk')}</div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-800">Tahap ${stg.kode}: ${escapeHtml(stg.nama)}</span>
+                <span class="font-extrabold text-blue-700">${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full rounded-full ${pct === 100 ? 'bg-emerald-600' : 'bg-blue-700'}" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              ${statusBadge}
+            </td>
+            <td class="py-4 px-4 text-right">
+              <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                <button type="button" onclick="openUpdateStageModal('${escapeHtml(item.ID_Permohonan)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white transition flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5"></i>
+                  <span>Update Tahap</span>
+                </button>
+                <button type="button" onclick="openDetailTimelineModal('${escapeHtml(item.ID_Permohonan)}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition flex items-center gap-1 cursor-pointer" title="Detail 11 Tahapan & Audit Trail">
+                  <i data-lucide="history" class="w-3.5 h-3.5 text-slate-600"></i>
+                  <span>Detail &amp; Audit Trail</span>
+                </button>
+                <button type="button" onclick="confirmDeleteItem('permohonan', '${escapeHtml(item.ID_Permohonan)}', '${escapeHtml(item.ID_Permohonan)}')" class="p-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition cursor-pointer" title="Hapus Data">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. INPUT PERMOHONAN BARU & UPDATE TAHAP 1-11
+    // =========================================================================
+    window.openNewRequestModal = function() {
+      if (!currentUser) { checkLoginState(); return; }
+      document.getElementById('newReqUserLabel').textContent = `@${currentUser}`;
+      document.getElementById('newRequestForm').reset();
+      document.getElementById('reqTanggal').value = new Date().toISOString().split('T')[0];
+      showModal('newRequestModal');
+    };
+
+    window.submitNewRequest = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitNewReq');
+      btn.disabled = true;
+
+      const nomorSurat = document.getElementById('reqNomorSurat').value.trim();
+      const tanggal = document.getElementById('reqTanggal').value;
+      const instansi = document.getElementById('reqInstansi').value.trim();
+      const jenis = document.getElementById('reqJenis').value;
+      const judul = document.getElementById('reqJudul').value.trim();
+      const penerjemah = document.getElementById('reqPenerjemah').value.trim() || 'Belum Ditunjuk';
+      const linkBerkas = document.getElementById('reqLinkBerkas').value.trim();
+      const catatan = document.getElementById('reqCatatan').value.trim() || 'Permohonan baru diterima (Tahap 1).';
+      const ts = getNowString();
+
+      try {
+        if (apiUrl) {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'create_permohonan',
+              username: currentUser,
+              nomor_surat: nomorSurat,
+              tanggal_permohonan: tanggal,
+              instansi_pemohon: instansi,
+              jenis_peraturan: jenis,
+              judul_peraturan: judul,
+              penerjemah_pj: penerjemah,
+              link_berkas: linkBerkas,
+              catatan: catatan
+            })
+          });
+          const json = await res.json();
+          if (json.status !== 'success') throw new Error(json.message);
+          await syncFromBackend(false);
+        } else {
+          const newId = `REG-${tanggal.replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
+          monitoringList.unshift({
+            ID_Permohonan: newId,
+            Nomor_Surat_Masuk: nomorSurat,
+            Tanggal_Permohonan: tanggal,
+            Instansi_Pemohon: instansi,
+            Judul_Peraturan: judul,
+            Jenis_Peraturan: jenis,
+            Penerjemah_PJ: penerjemah,
+            Tahap_Saat_Ini: 'Permohonan Masuk',
+            Status_Tahap: 'Proses',
+            Persentase_Progress: '9%',
+            Link_Berkas_Permohonan: linkBerkas,
+            Link_Disposisi: '',
+            Link_Matrix_Penerjemahan: '',
+            Link_Hasil_Rapat: '',
+            Link_Permohonan_Paraf: '',
+            Link_Hasil_Paraf: '',
+            Link_Pengesahan_Dirjen: '',
+            Link_Publikasi_JDIHN: '',
+            Last_Updated_By: `${ts} (${currentUser})`
+          });
+
+          logsList.unshift({
+            Log_ID: 'LOG-' + Date.now(),
+            ID_Permohonan: newId,
+            Waktu_Update: ts,
+            Tahap_Sebelumnya: '-',
+            Tahap_Baru: 'Permohonan Masuk',
+            Status_Tahap: 'Proses',
+            Catatan_Tindak_Lanjut: catatan,
+            Link_Dokumen_Tahap: linkBerkas,
+            Username_Petugas: currentUser
+          });
+
+          saveLocalDemoData();
+          renderAllUI();
+        }
+        hideModal('newRequestModal');
+        showToast('Permohonan masuk berhasil didaftarkan (Tahap 1).', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan permohonan baru.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.openUpdateStageModal = function(idPermohonan, presetKode, presetCatatan) {
+      if (!currentUser) { checkLoginState(); return; }
+      const item = monitoringList.find(r => r.ID_Permohonan === idPermohonan);
+      if (!item) return;
+
+      const curStage = DAFTAR_TAHAPAN.find(t => t.nama === item.Tahap_Saat_Ini) || DAFTAR_TAHAPAN[0];
+      const nextKode = presetKode || (curStage.kode < 11 ? curStage.kode + 1 : 11);
+
+      document.getElementById('updIdPermohonan').value = item.ID_Permohonan;
+      document.getElementById('updRegIdText').textContent = item.ID_Permohonan;
+      document.getElementById('updUserText').textContent = `@${currentUser}`;
+      document.getElementById('updInstansiText').textContent = item.Instansi_Pemohon || '-';
+      document.getElementById('updJudulText').textContent = item.Judul_Peraturan || '-';
+      document.getElementById('updKodeTahap').value = String(nextKode);
+      document.getElementById('updStatusTahap').value = nextKode === 11 ? 'Selesai' : 'Proses';
+      document.getElementById('updPenerjemah').value = item.Penerjemah_PJ && item.Penerjemah_PJ !== 'Belum Ditunjuk' ? item.Penerjemah_PJ : '';
+      document.getElementById('updCatatan').value = presetCatatan || '';
+
+      onUpdateStageChanged();
+      showModal('updateStageModal');
+    };
+
+    window.onUpdateStageChanged = function() {
+      const id = document.getElementById('updIdPermohonan').value;
+      const kode = Number(document.getElementById('updKodeTahap').value);
+      const stg = DAFTAR_TAHAPAN.find(t => t.kode === kode) || DAFTAR_TAHAPAN[0];
+      const item = monitoringList.find(r => r.ID_Permohonan === id);
+
+      document.getElementById('updLinkDocLabel').textContent = `${stg.linkLabel} (Docs/Drive)`;
+      document.getElementById('updLinkDokumen').value = item && item[stg.linkField] ? item[stg.linkField] : '';
+    };
+
+    window.submitUpdateStage = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitUpdStage');
+      btn.disabled = true;
+
+      const idPermohonan = document.getElementById('updIdPermohonan').value;
+      const kodeTahap = Number(document.getElementById('updKodeTahap').value);
+      const statusTahap = document.getElementById('updStatusTahap').value;
+      const penerjemah = document.getElementById('updPenerjemah').value.trim();
+      const linkDok = document.getElementById('updLinkDokumen').value.trim();
+      const catatan = document.getElementById('updCatatan').value.trim();
+      const stg = DAFTAR_TAHAPAN.find(t => t.kode === kodeTahap) || DAFTAR_TAHAPAN[0];
+      const ts = getNowString();
+
+      try {
+        if (apiUrl) {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'update_tahap',
+              username: currentUser,
+              id_permohonan: idPermohonan,
+              kode_tahap: kodeTahap,
+              nama_tahap: stg.nama,
+              status_tahap: statusTahap,
+              penerjemah_pj: penerjemah,
+              link_dokumen: linkDok,
+              catatan: catatan
+            })
+          });
+          const json = await res.json();
+          if (json.status !== 'success') throw new Error(json.message);
+          await syncFromBackend(false);
+        } else {
+          const idx = monitoringList.findIndex(r => r.ID_Permohonan === idPermohonan);
+          if (idx === -1) throw new Error('ID tidak ditemukan');
+          const lama = monitoringList[idx].Tahap_Saat_Ini;
+
+          if (penerjemah) monitoringList[idx].Penerjemah_PJ = penerjemah;
+          monitoringList[idx].Tahap_Saat_Ini = stg.nama;
+          monitoringList[idx].Status_Tahap = statusTahap;
+          monitoringList[idx].Persentase_Progress = `${stg.progress}%`;
+          if (linkDok) monitoringList[idx][stg.linkField] = linkDok;
+          monitoringList[idx].Last_Updated_By = `${ts} (${currentUser})`;
+
+          logsList.unshift({
+            Log_ID: 'LOG-' + Date.now(),
+            ID_Permohonan: idPermohonan,
+            Waktu_Update: ts,
+            Tahap_Sebelumnya: lama,
+            Tahap_Baru: stg.nama,
+            Status_Tahap: statusTahap,
+            Catatan_Tindak_Lanjut: catatan,
+            Link_Dokumen_Tahap: linkDok,
+            Username_Petugas: currentUser
+          });
+
+          saveLocalDemoData();
+          renderAllUI();
+        }
+        hideModal('updateStageModal');
+        showToast(`Tahap diperbarui ke: ${stg.nama} (${stg.progress}%).`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan pembaruan tahap.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // =========================================================================
+    // 10. DETAIL TIMELINE 11 TAHAPAN & AUDIT TRAIL
+    // =========================================================================
+    window.openDetailTimelineModal = function(idPermohonan) {
+      const item = monitoringList.find(r => r.ID_Permohonan === idPermohonan);
+      if (!item) return;
+
+      currentDetailItem = item;
+      document.getElementById('detRegIdBadge').textContent = item.ID_Permohonan;
+      document.getElementById('detJenisLabel').textContent = item.Jenis_Peraturan || 'Peraturan';
+      document.getElementById('detJudulLabel').textContent = item.Judul_Peraturan || '-';
+      document.getElementById('detNomorSuratLabel').textContent = `${item.Nomor_Surat_Masuk || '-'} (${item.Tanggal_Permohonan || '-'})`;
+      document.getElementById('detInstansiLabel').textContent = item.Instansi_Pemohon || '-';
+      document.getElementById('detPenerjemahLabel').textContent = item.Penerjemah_PJ || 'Belum Ditunjuk';
+      document.getElementById('detLastUpdatedLabel').textContent = item.Last_Updated_By || '-';
+
+      const curStg = DAFTAR_TAHAPAN.find(t => t.nama === item.Tahap_Saat_Ini) || DAFTAR_TAHAPAN[0];
+      const stagesEl = document.getElementById('detElevenStagesList');
+
+      stagesEl.innerHTML = DAFTAR_TAHAPAN.map(t => {
+        const done = t.kode < curStg.kode || (t.kode === curStg.kode && item.Status_Tahap === 'Selesai');
+        const active = t.kode === curStg.kode && item.Status_Tahap !== 'Selesai';
+        const url = item[t.linkField] || '';
+
+        return `
+          <div class="p-2.5 rounded-xl border ${done ? 'bg-emerald-50/50 border-emerald-200' : active ? 'bg-blue-50/60 border-blue-300' : 'bg-white border-slate-200'} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${done ? 'bg-emerald-600 text-white' : active ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'}">
+                ${t.kode}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.nama)}</div>
+                <div class="text-[10px] text-slate-500">Bobot: ${t.progress}%</div>
+              </div>
+            </div>
+            ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 shrink-0">Buka Dokumen</a>` : '<span class="text-[10px] text-slate-400">-</span>'}
+          </div>
+        `;
+      }).join('');
+
+      const itemLogs = logsList.filter(l => l.ID_Permohonan === item.ID_Permohonan);
+      const logsEl = document.getElementById('detAuditLogsList');
+
+      logsEl.innerHTML = itemLogs.length === 0
+        ? '<p class="text-xs text-slate-400">Belum ada riwayat perubahan.</p>'
+        : itemLogs.map(l => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-blue-800">${escapeHtml(l.Tahap_Baru)}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">${escapeHtml(l.Status_Tahap)}</span>
+            </div>
+            <p class="text-xs text-slate-700">${escapeHtml(l.Catatan_Tindak_Lanjut || '-')}</p>
+            <div class="text-[10px] text-slate-400 flex justify-between pt-1">
+              <span>Oleh: <strong class="text-slate-700">@${escapeHtml(l.Username_Petugas || 'Sistem')}</strong></span>
+              <span>${escapeHtml(l.Waktu_Update || '')}</span>
+            </div>
+          </div>
+        `).join('');
+
+      showModal('detailTimelineModal');
+    };
+
+    // =========================================================================
+    // 11. MODUL RENCANA KINERJA & JADWAL RAPAT (LENGKAP)
+    // =========================================================================
+    function formatIndonesianDateWithDay(isoStr) {
+      if (!isoStr) return '-';
+      const p = isoStr.split('-');
+      if (p.length !== 3) return isoStr;
+      const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      if (isNaN(dt.getTime())) return isoStr;
+
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      return `${hari[dt.getDay()]}, ${dt.getDate()} ${bulan[dt.getMonth()]} ${dt.getFullYear()}`;
+    }
+
+    window.updateHariTanggalPreview = function() {
+      const iso = document.getElementById('rkTanggalIso').value;
+      document.getElementById('rkHariPreviewText').textContent = `Hari / Tanggal: ${formatIndonesianDateWithDay(iso)}`;
+    };
+
+    function populateMonitoringOptionsForRencana(selectedId) {
+      const sel = document.getElementById('rkSelectMonitoring');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">-- Ketik Manual atau Pilih Peraturan dari Monitoring --</option>';
+      monitoringList.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.ID_Permohonan;
+        opt.textContent = `[${m.ID_Permohonan}] ${m.Judul_Peraturan.slice(0, 70)}${m.Judul_Peraturan.length > 70 ? '...' : ''}`;
+        if (selectedId && m.ID_Permohonan === selectedId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    window.onSelectMonitoringForRencana = function() {
+      const id = document.getElementById('rkSelectMonitoring').value;
+      if (!id) return;
+      const found = monitoringList.find(m => m.ID_Permohonan === id);
+      if (found) {
+        document.getElementById('rkNamaPeraturan').value = found.Judul_Peraturan || '';
+        document.getElementById('rkNamaInstansi').value = found.Instansi_Pemohon || '';
+      }
+    };
+
+    window.openRencanaModal = function(editId) {
+      if (!currentUser) { checkLoginState(); return; }
+      document.getElementById('rkUserLabel').textContent = `@${currentUser}`;
+      document.getElementById('rencanaForm').reset();
+
+      if (editId) {
+        const rk = rencanaList.find(r => r.ID_Rencana === editId);
+        if (!rk) return;
+        document.getElementById('rkModalHeading').textContent = 'Edit Rencana Kinerja & Jadwal Rapat';
+        document.getElementById('rkEditId').value = rk.ID_Rencana;
+        populateMonitoringOptionsForRencana(rk.ID_Permohonan !== '-' ? rk.ID_Permohonan : '');
+        document.getElementById('rkNamaPeraturan').value = rk.Nama_Peraturan || '';
+        document.getElementById('rkNamaInstansi').value = rk.Nama_Instansi || '';
+        document.getElementById('rkTanggalIso').value = rk.Tanggal_ISO || '';
+        document.getElementById('rkWaktuRapat').value = rk.Waktu_Rapat || '';
+        document.getElementById('rkTempatRapat').value = rk.Tempat_Rapat || '';
+        document.getElementById('rkStatusRencana').value = rk.Status_Rencana || 'Terjadwal';
+        document.getElementById('rkAgendaTarget').value = rk.Agenda_Target || '';
+      } else {
+        document.getElementById('rkModalHeading').textContent = 'Tambah Rencana Kinerja & Jadwal Rapat';
+        document.getElementById('rkEditId').value = '';
+        populateMonitoringOptionsForRencana('');
+        document.getElementById('rkTanggalIso').value = new Date().toISOString().split('T')[0];
+        document.getElementById('rkWaktuRapat').value = '09.30 WIB - Selesai';
+        document.getElementById('rkStatusRencana').value = 'Terjadwal';
+      }
+
+      updateHariTanggalPreview();
+      showModal('rencanaModal');
+    };
+
+    window.submitRencanaForm = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitRencana');
+      btn.disabled = true;
+
+      const editId = document.getElementById('rkEditId').value;
+      const linkedId = document.getElementById('rkSelectMonitoring').value || '-';
+      const namaPeraturan = document.getElementById('rkNamaPeraturan').value.trim();
+      const namaInstansi = document.getElementById('rkNamaInstansi').value.trim();
+      const tanggalIso = document.getElementById('rkTanggalIso').value;
+      const hariTanggal = formatIndonesianDateWithDay(tanggalIso);
+      const waktuRapat = document.getElementById('rkWaktuRapat').value.trim();
+      const tempatRapat = document.getElementById('rkTempatRapat').value.trim();
+      const statusRencana = document.getElementById('rkStatusRencana').value;
+      const agendaTarget = document.getElementById('rkAgendaTarget').value.trim();
+
+      try {
+        if (apiUrl) {
+          const action = editId ? 'update_rencana' : 'create_rencana';
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: action,
+              username: currentUser,
+              id_rencana: editId,
+              id_permohonan: linkedId,
+              nama_peraturan: namaPeraturan,
+              nama_instansi: namaInstansi,
+              hari_tanggal: hariTanggal,
+              tanggal_iso: tanggalIso,
+              waktu_rapat: waktuRapat,
+              tempat_rapat: tempatRapat,
+              agenda_target: agendaTarget,
+              status_rencana: statusRencana
+            })
+          });
+          const json = await res.json();
+          if (json.status !== 'success') throw new Error(json.message);
+          await syncFromBackend(false);
+        } else {
+          if (editId) {
+            const idx = rencanaList.findIndex(r => r.ID_Rencana === editId);
+            if (idx !== -1) {
+              rencanaList[idx] = {
+                ...rencanaList[idx],
+                ID_Permohonan: linkedId,
+                Nama_Peraturan: namaPeraturan,
+                Nama_Instansi: namaInstansi,
+                Hari_Tanggal: hariTanggal,
+                Tanggal_ISO: tanggalIso,
+                Waktu_Rapat: waktuRapat,
+                Tempat_Rapat: tempatRapat,
+                Agenda_Target: agendaTarget,
+                Status_Rencana: statusRencana
+              };
+            }
+          } else {
+            rencanaList.unshift({
+              ID_Rencana: 'RK-' + Date.now(),
+              ID_Permohonan: linkedId,
+              Nama_Peraturan: namaPeraturan,
+              Nama_Instansi: namaInstansi,
+              Hari_Tanggal: hariTanggal,
+              Tanggal_ISO: tanggalIso,
+              Waktu_Rapat: waktuRapat,
+              Tempat_Rapat: tempatRapat,
+              Agenda_Target: agendaTarget,
+              Status_Rencana: statusRencana,
+              Created_By: currentUser
+            });
+          }
+          saveLocalDemoData();
+          renderAllUI();
+        }
+
+        hideModal('rencanaModal');
+        showToast(editId ? 'Rencana kinerja berhasil diperbarui.' : 'Rencana kinerja & jadwal rapat berhasil ditambahkan!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan rencana kinerja.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.quickChangeRencanaStatus = async function(idRencana, newStatus) {
+      try {
+        if (apiUrl) {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'update_status_rencana',
+              username: currentUser,
+              id_rencana: idRencana,
+              status_rencana: newStatus
+            })
+          });
+          const json = await res.json();
+          if (json.status !== 'success') throw new Error(json.message);
+          await syncFromBackend(false);
+        } else {
+          const idx = rencanaList.findIndex(r => r.ID_Rencana === idRencana);
+          if (idx !== -1) {
+            rencanaList[idx].Status_Rencana = newStatus;
+            saveLocalDemoData();
+            renderAllUI();
+          }
+        }
+        showToast(`Status jadwal diubah menjadi: ${newStatus}`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memperbarui status jadwal.', 'error');
+      }
+    };
+
+    window.syncRencanaKeTahap5 = function(idRencana) {
+      const rk = rencanaList.find(r => r.ID_Rencana === idRencana);
+      if (!rk) return;
+      if (!rk.ID_Permohonan || rk.ID_Permohonan === '-') {
+        showToast('Jadwal ini belum ditautkan ke ID Permohonan. Klik Edit lalu pilih peraturan terkait.', 'info');
+        return;
+      }
+      const catatan = `Rapat Pembahasan pada ${rk.Hari_Tanggal} (${rk.Waktu_Rapat}) bertempat di ${rk.Tempat_Rapat}. Agenda: ${rk.Agenda_Target}`;
+      openUpdateStageModal(rk.ID_Permohonan, 5, catatan);
+    };
+
+    function getFilteredRencanaList() {
+      const kw = (document.getElementById('rkSearchInput')?.value || '').toLowerCase().trim();
+      const st = document.getElementById('rkFilterStatus')?.value || 'ALL';
+
+      return rencanaList.filter(item => {
+        const okSt = st === 'ALL' || item.Status_Rencana === st;
+        const okKw = !kw || [
+          item.Nama_Peraturan,
+          item.Nama_Instansi,
+          item.Hari_Tanggal,
+          item.Tempat_Rapat,
+          item.Agenda_Target
+        ].some(v => String(v || '').toLowerCase().includes(kw));
+        return okSt && okKw;
+      });
+    }
+
+    function renderRencanaTable() {
+      const tbody = document.getElementById('rencanaTableBody');
+      if (!tbody) return;
+
+      const list = getFilteredRencanaList();
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p-10 text-center text-slate-500 text-sm">
+              Belum ada data Rencana Kinerja &amp; Jadwal Rapat yang sesuai filter. Klik <strong>+ Tambah Rencana Kinerja &amp; Jadwal Rapat</strong> untuk menambahkan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => {
+        const isDaring = /zoom|teams|meet|daring|online|http/i.test(item.Tempat_Rapat || '');
+        const hasLinkedReg = item.ID_Permohonan && item.ID_Permohonan !== '-';
+
+        let selectClass = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+        if (item.Status_Rencana === 'Selesai') selectClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        if (item.Status_Rencana === 'Ditunda') selectClass = 'bg-amber-50 text-amber-800 border-amber-200';
+
+        return `
+          <tr class="hover:bg-slate-50 transition align-top">
+            <td class="py-4 px-4">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(item.Hari_Tanggal || formatIndonesianDateWithDay(item.Tanggal_ISO))}</div>
+              <div class="text-xs font-semibold text-indigo-700 mt-1 flex items-center gap-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                <span>${escapeHtml(item.Waktu_Rapat || '-')}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              ${hasLinkedReg ? `<span class="inline-block px-2 py-0.5 mb-1 rounded text-[10px] font-extrabold bg-slate-900 text-amber-400">${escapeHtml(item.ID_Permohonan)}</span>` : ''}
+              <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">${escapeHtml(item.Nama_Peraturan)}</div>
+              <div class="text-xs text-slate-600 mt-1"><strong>Agenda:</strong> ${escapeHtml(item.Agenda_Target || '-')}</div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="font-semibold text-slate-800 text-xs sm:text-sm">${escapeHtml(item.Nama_Instansi)}</div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="inline-flex items-start gap-1.5 text-xs font-semibold ${isDaring ? 'text-indigo-700' : 'text-slate-700'}">
+                <i data-lucide="${isDaring ? 'video' : 'map-pin'}" class="w-3.5 h-3.5 mt-0.5 shrink-0"></i>
+                <span>${escapeHtml(item.Tempat_Rapat)}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <select onchange="quickChangeRencanaStatus('${escapeHtml(item.ID_Rencana)}', this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${selectClass} cursor-pointer focus:outline-none">
+                <option value="Terjadwal" ${item.Status_Rencana === 'Terjadwal' ? 'selected' : ''}>Terjadwal</option>
+                <option value="Selesai" ${item.Status_Rencana === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                <option value="Ditunda" ${item.Status_Rencana === 'Ditunda' ? 'selected' : ''}>Ditunda</option>
+              </select>
+            </td>
+            <td class="py-4 px-4 text-right">
+              <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                ${hasLinkedReg ? `
+                  <button type="button" onclick="syncRencanaKeTahap5('${escapeHtml(item.ID_Rencana)}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition flex items-center gap-1 cursor-pointer" title="Sinkron ke Tahap 5 (Pembahasan/Rapat)">
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    <span>Sinkron ke Tahap 5</span>
+                  </button>
+                ` : ''}
+                <button type="button" onclick="openRencanaModal('${escapeHtml(item.ID_Rencana)}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Edit</span>
+                </button>
+                <button type="button" onclick="confirmDeleteItem('rencana', '${escapeHtml(item.ID_Rencana)}', '${escapeHtml(item.Nama_Peraturan.slice(0, 40))}...')" class="p-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition cursor-pointer" title="Hapus Jadwal">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 12. MODUL CETAK RESMI (MONITORING, LEMBAR KENDALI & RENCANA KINERJA)
+    // =========================================================================
+    function setPrintOrientation(orientation) {
+      const styleTag = document.getElementById('dynamicPrintPageStyle');
+      if (styleTag) {
+        styleTag.textContent = `@media print { @page { size: A4 ${orientation}; margin: 12mm; } }`;
+      }
+    }
+
+    window.openPrintMonitoringModal = function() {
+      const signerInput = document.getElementById('printSignerName');
+      if (signerInput && !signerInput.value && currentUser) signerInput.value = currentUser;
+      refreshPrintMonitoringPreview();
+      showModal('printMonitoringModal');
+    };
+
+    window.refreshPrintMonitoringPreview = function() {
+      const scope = document.getElementById('printScopeSelect').value;
+      const orient = document.getElementById('printOrientSelect').value;
+      const signerTitle = document.getElementById('printSignerTitle').value.trim() || 'Koordinator / Ketua Tim Penerjemahan';
+      const signerName = document.getElementById('printSignerName').value.trim() || '( ........................................ )';
+
+      setPrintOrientation(orient);
+      const data = scope === 'ALL' ? monitoringList : getFilteredMonitoringRecords();
+      const tglCetak = formatIndonesianDateWithDay(new Date().toISOString().split('T')[0]);
+
+      const rowsHtml = data.length === 0
+        ? `<tr><td colspan="7" style="border:1px solid #334155; padding:10px; text-align:center;">Tidak ada data monitoring untuk dicetak.</td></tr>`
+        : data.map((item, idx) => `
+          <tr>
+            <td style="border:1px solid #334155; padding:6px; text-align:center; vertical-align:top;">${idx + 1}</td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top; white-space:nowrap;">
+              <strong>${escapeHtml(item.ID_Permohonan)}</strong><br>
+              <span style="font-size:10px;">No: ${escapeHtml(item.Nomor_Surat_Masuk || '-')}</span><br>
+              <span style="font-size:10px;">Tgl: ${escapeHtml(item.Tanggal_Permohonan || '-')}</span>
+            </td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top;">
+              <strong>${escapeHtml(item.Judul_Peraturan)}</strong><br>
+              <span style="font-size:10px;">Jenis: ${escapeHtml(item.Jenis_Peraturan || '-')}</span>
+            </td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top;">${escapeHtml(item.Instansi_Pemohon || '-')}</td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top;">${escapeHtml(item.Penerjemah_PJ || '-')}</td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top;">
+              <strong>${escapeHtml(item.Tahap_Saat_Ini)}</strong><br>
+              <span style="font-size:10px;">Status: ${escapeHtml(item.Status_Tahap)}</span>
+            </td>
+            <td style="border:1px solid #334155; padding:6px; text-align:center; vertical-align:top; font-weight:bold;">${escapeHtml(item.Persentase_Progress)}</td>
+          </tr>
+        `).join('');
+
+      const html = `
+        <div style="font-family: Arial, sans-serif; color: #0f172a; font-size: 11px;">
+          <div style="text-align:center; border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 12px; font-family: 'Times New Roman', serif;">
+            <div style="font-size: 13px; font-weight: bold; text-transform: uppercase;">Kementerian Hukum Republik Indonesia</div>
+            <div style="font-size: 15px; font-weight: bold; text-transform: uppercase;">Direktorat Jenderal Peraturan Perundang-undangan</div>
+            <div style="font-size: 11px; margin-top: 2px;">Laporan Monitoring dan Kinerja Penerjemahan Peraturan Perundang-undangan</div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:11px;">
+            <div><strong>Cakupan:</strong> ${scope === 'ALL' ? 'Seluruh Permohonan Terdaftar' : 'Sesuai Filter Aktif'} (${data.length} Naskah)</div>
+            <div><strong>Tanggal Cetak:</strong> ${tglCetak} &bull; <strong>Petugas:</strong> @${escapeHtml(currentUser || 'Petugas')}</div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th style="border:1px solid #334155; padding:6px; width:28px;">No</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">ID &amp; Surat Masuk</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Judul Peraturan</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Instansi Pemohon</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Penerjemah PJ</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Tahap &amp; Status</th>
+                <th style="border:1px solid #334155; padding:6px; width:55px;">Progres</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+
+          <div style="margin-top:24px; display:flex; justify-content:flex-end;">
+            <div style="width:240px; text-align:center;">
+              <div>Jakarta, ${tglCetak.split(', ')[1] || tglCetak}</div>
+              <div>${escapeHtml(signerTitle)}</div>
+              <div style="height:52px;"></div>
+              <div style="font-weight:bold; text-decoration:underline;">${escapeHtml(signerName)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const previewBox = document.getElementById('printMonitoringPreviewPaper');
+      previewBox.style.maxWidth = orient === 'landscape' ? '1050px' : '760px';
+      previewBox.innerHTML = html;
+      document.getElementById('printAreaContainer').innerHTML = html;
+    };
+
+    window.executePrintMonitoring = function() {
+      refreshPrintMonitoringPreview();
+      window.print();
+    };
+
+    window.printSingleDetailReport = function() {
+      if (!currentDetailItem) return;
+      const item = currentDetailItem;
+      setPrintOrientation('portrait');
+      const logs = logsList.filter(l => l.ID_Permohonan === item.ID_Permohonan);
+      const tglCetak = formatIndonesianDateWithDay(new Date().toISOString().split('T')[0]);
+
+      const logsHtml = logs.length === 0
+        ? `<tr><td colspan="4" style="border:1px solid #334155; padding:8px; text-align:center;">Belum ada riwayat log.</td></tr>`
+        : logs.map(l => `
+          <tr>
+            <td style="border:1px solid #334155; padding:6px; white-space:nowrap;">${escapeHtml(l.Waktu_Update)}</td>
+            <td style="border:1px solid #334155; padding:6px;"><strong>${escapeHtml(l.Tahap_Baru)}</strong> (${escapeHtml(l.Status_Tahap)})</td>
+            <td style="border:1px solid #334155; padding:6px;">${escapeHtml(l.Catatan_Tindak_Lanjut || '-')}</td>
+            <td style="border:1px solid #334155; padding:6px;">@${escapeHtml(l.Username_Petugas)}</td>
+          </tr>
+        `).join('');
+
+      document.getElementById('printAreaContainer').innerHTML = `
+        <div style="font-family: Arial, sans-serif; color: #0f172a; font-size: 11px;">
+          <div style="text-align:center; border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 14px; font-family: 'Times New Roman', serif;">
+            <div style="font-size: 13px; font-weight: bold; text-transform: uppercase;">Direktorat Jenderal Peraturan Perundang-undangan</div>
+            <div style="font-size: 15px; font-weight: bold; text-transform: uppercase;">Lembar Kendali &amp; Jejak Audit Penerjemahan Peraturan</div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:14px;">
+            <tr><td style="border:1px solid #334155; padding:6px; width:170px; background:#f1f5f9; font-weight:bold;">ID Permohonan</td><td style="border:1px solid #334155; padding:6px;"><strong>${escapeHtml(item.ID_Permohonan)}</strong></td></tr>
+            <tr><td style="border:1px solid #334155; padding:6px; background:#f1f5f9; font-weight:bold;">Nomor &amp; Tgl Surat</td><td style="border:1px solid #334155; padding:6px;">${escapeHtml(item.Nomor_Surat_Masuk || '-')} (${escapeHtml(item.Tanggal_Permohonan || '-')})</td></tr>
+            <tr><td style="border:1px solid #334155; padding:6px; background:#f1f5f9; font-weight:bold;">Judul Peraturan</td><td style="border:1px solid #334155; padding:6px;"><strong>${escapeHtml(item.Judul_Peraturan)}</strong></td></tr>
+            <tr><td style="border:1px solid #334155; padding:6px; background:#f1f5f9; font-weight:bold;">Instansi Pemohon</td><td style="border:1px solid #334155; padding:6px;">${escapeHtml(item.Instansi_Pemohon || '-')}</td></tr>
+            <tr><td style="border:1px solid #334155; padding:6px; background:#f1f5f9; font-weight:bold;">Penerjemah PJ</td><td style="border:1px solid #334155; padding:6px;">${escapeHtml(item.Penerjemah_PJ || '-')}</td></tr>
+            <tr><td style="border:1px solid #334155; padding:6px; background:#f1f5f9; font-weight:bold;">Tahap &amp; Progres</td><td style="border:1px solid #334155; padding:6px;"><strong>${escapeHtml(item.Tahap_Saat_Ini)}</strong> (${escapeHtml(item.Persentase_Progress)})</td></tr>
+          </table>
+
+          <div style="font-weight:bold; margin-bottom:6px;">Kronologi Riwayat Perubahan (Audit Trail):</div>
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Waktu</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Tahapan</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Catatan Tindak Lanjut</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Petugas</th>
+              </tr>
+            </thead>
+            <tbody>${logsHtml}</tbody>
+          </table>
+
+          <div style="margin-top:20px; text-align:right; font-size:10px; color:#475569;">
+            Dicetak pada ${tglCetak} oleh @${escapeHtml(currentUser || 'Petugas')}
+          </div>
+        </div>
+      `;
+      window.print();
+    };
+
+    window.printRencanaKinerjaReport = function() {
+      setPrintOrientation('landscape');
+      const list = getFilteredRencanaList();
+      const tglCetak = formatIndonesianDateWithDay(new Date().toISOString().split('T')[0]);
+
+      const rowsHtml = list.length === 0
+        ? `<tr><td colspan="6" style="border:1px solid #334155; padding:10px; text-align:center;">Tidak ada data rencana kinerja & jadwal rapat.</td></tr>`
+        : list.map((item, idx) => `
+          <tr>
+            <td style="border:1px solid #334155; padding:6px; text-align:center; vertical-align:top;">${idx + 1}</td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top; white-space:nowrap;">
+              <strong>${escapeHtml(item.Hari_Tanggal || formatIndonesianDateWithDay(item.Tanggal_ISO))}</strong><br>
+              <span style="font-size:10px;">Pukul: ${escapeHtml(item.Waktu_Rapat || '-')}</span>
+            </td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top;">
+              <strong>${escapeHtml(item.Nama_Peraturan)}</strong><br>
+              <span style="font-size:10px;">Agenda: ${escapeHtml(item.Agenda_Target || '-')}</span>
+            </td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top;">${escapeHtml(item.Nama_Instansi || '-')}</td>
+            <td style="border:1px solid #334155; padding:6px; vertical-align:top;">${escapeHtml(item.Tempat_Rapat || '-')}</td>
+            <td style="border:1px solid #334155; padding:6px; text-align:center; vertical-align:top; font-weight:bold;">${escapeHtml(item.Status_Rencana || 'Terjadwal')}</td>
+          </tr>
+        `).join('');
+
+      document.getElementById('printAreaContainer').innerHTML = `
+        <div style="font-family: Arial, sans-serif; color: #0f172a; font-size: 11px;">
+          <div style="text-align:center; border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 12px; font-family: 'Times New Roman', serif;">
+            <div style="font-size: 13px; font-weight: bold; text-transform: uppercase;">Direktorat Jenderal Peraturan Perundang-undangan</div>
+            <div style="font-size: 15px; font-weight: bold; text-transform: uppercase;">Daftar Rencana Kinerja &amp; Jadwal Rapat Pembahasan Penerjemahan</div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <div><strong>Total Agenda:</strong> ${list.length} Kegiatan</div>
+            <div><strong>Dicetak pada:</strong> ${tglCetak} oleh @${escapeHtml(currentUser || 'Petugas')}</div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th style="border:1px solid #334155; padding:6px; width:28px;">No</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Hari / Tanggal &amp; Waktu</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Nama Peraturan &amp; Agenda</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Nama Instansi</th>
+                <th style="border:1px solid #334155; padding:6px; text-align:left;">Tempat Rapat</th>
+                <th style="border:1px solid #334155; padding:6px; width:75px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+      window.print();
+    };
+
+    // =========================================================================
+    // 13. KONFIRMASI HAPUS & PENGATURAN DATABASE
+    // =========================================================================
+    window.confirmDeleteItem = function(type, id, nameText) {
+      deleteTargetState = { type, id };
+      document.getElementById('confirmDelTitle').textContent = type === 'rencana' ? 'Hapus Jadwal Rencana Kinerja?' : 'Hapus Data Permohonan?';
+      document.getElementById('confirmDelName').textContent = nameText || id;
+      showModal('confirmDeleteModal');
+    };
+
+    window.executeConfirmedDelete = async function() {
+      if (!deleteTargetState) return;
+      const { type, id } = deleteTargetState;
+      deleteTargetState = null;
+      hideModal('confirmDeleteModal');
+
+      try {
+        if (apiUrl) {
+          const payload = type === 'rencana'
+            ? { action: 'delete_rencana', id_rencana: id, username: currentUser }
+            : { action: 'delete_permohonan', id_permohonan: id, username: currentUser };
+
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (json.status !== 'success') throw new Error(json.message);
+          await syncFromBackend(false);
+        } else {
+          if (type === 'rencana') {
+            rencanaList = rencanaList.filter(r => r.ID_Rencana !== id);
+          } else {
+            monitoringList = monitoringList.filter(r => r.ID_Permohonan !== id);
+            logsList = logsList.filter(l => l.ID_Permohonan !== id);
+          }
+          saveLocalDemoData();
+          renderAllUI();
+        }
+        showToast('Data berhasil dihapus.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menghapus data.', 'error');
+      }
+    };
+
+    window.openDatabaseModal = function() {
+      document.getElementById('apiUrlInput').value = apiUrl;
+      showModal('databaseModal');
+    };
+
+    window.saveAndTestApiUrl = async function() {
+      apiUrl = document.getElementById('apiUrlInput').value.trim();
+      localStorage.setItem(KEYS.API, apiUrl);
+      hideModal('databaseModal');
+      await syncFromBackend(true);
+    };
+
+    window.switchToLocalDemo = async function() {
+      apiUrl = '';
+      localStorage.removeItem(KEYS.API);
+      document.getElementById('apiUrlInput').value = '';
+      hideModal('databaseModal');
+      await syncFromBackend(true);
+    };
+
+    window.resetDemoSeedData = function() {
+      monitoringList = JSON.parse(JSON.stringify(SEED_MONITORING));
+      logsList = JSON.parse(JSON.stringify(SEED_LOGS));
+      rencanaList = JSON.parse(JSON.stringify(SEED_RENCANA));
+      saveLocalDemoData();
+      if (!apiUrl) renderAllUI();
+      showToast('Data contoh realistis telah dimuat ulang.', 'success');
+    };
+
+    window.copyAppsScriptCode = function() {
+      const text = document.getElementById('appsScriptSourcePre').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Kode backend Kode.gs berhasil disalin!', 'success');
+    };
+
+    // =========================================================================
+    // 14. UTILITAS & INISIALISASI
+    // =========================================================================
+    function getNowString() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type) {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
+      const styles = {
+        success: 'bg-emerald-900 border-emerald-500 text-white',
+        error: 'bg-red-900 border-red-500 text-white',
+        info: 'bg-slate-900 border-amber-400 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-medium transition-all ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initStageDropdowns();
+      checkLoginState();
+      syncFromBackend(false);
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
