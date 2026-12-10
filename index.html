@@ -1530,7 +1530,7 @@ function getSheetData(sheet) {
         Nama_Instansi: getFlexibleField(raw, ['Nama_Instansi', 'nama_instansi', 'Instansi'], '-'),
         Tanggal_ISO: tanggalIso,
         Hari_Tanggal: hariTanggal,
-        Waktu_Rapat: getFlexibleField(raw, ['Waktu', 'waktu', 'Jam'], '-').replace(/^'+/, ''),
+        Waktu_Rapat: getFlexibleField(raw, ['Waktu_Rapat', 'waktu', 'Jam'], '-').replace(/^'+/, ''),
         Tempat_Rapat: getFlexibleField(raw, ['Tempat_Rapat', 'tempat_rapat', 'Tempat'], '-'),
         Agenda_Target: getFlexibleField(raw, ['Agenda_Target', 'agenda_target', 'Agenda'], '-'),
         Status_Rencana: getFlexibleField(raw, ['Status_Rencana', 'status_rencana', 'Status'], 'Terjadwal')
