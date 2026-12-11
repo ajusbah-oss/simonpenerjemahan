@@ -216,7 +216,7 @@
         class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
       >
         <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i>
-        <span>Monitoring 11 Tahapan</span>
+        <span>Monitoring Penerjemahan</span>
         <span id="tabCountMonitoring" class="px-2 py-0.5 rounded-full text-[11px] bg-white/15 text-white">0</span>
       </button>
 
@@ -613,9 +613,18 @@
             <input type="text" id="reqPenerjemah" placeholder="Kosongkan jika menunggu Disposisi" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:bg-white">
           </div>
           <div>
-            <label for="reqLinkBerkas" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tautan Berkas Permohonan (Drive/Docs)</label>
+            <label for="reqLinkBerkas" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tautan Berkas Permohonan (Opsional)</label>
             <input type="url" id="reqLinkBerkas" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:bg-white">
           </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+          <label for="reqFileUpload" class="block text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-4 h-4 text-blue-700"></i>
+            <span>Upload File Berkas Permohonan ke Google Drive (Maks. 15 MB)</span>
+          </label>
+          <input type="file" id="reqFileUpload" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.jpg,.jpeg,.png" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
+          <p class="text-[11px] text-slate-500">File akan otomatis tersimpan di folder Google Drive <strong>SIMON-PP_Berkas_Penerjemahan</strong> dan tautan unduhannya terisi otomatis.</p>
         </div>
 
         <div>
@@ -721,6 +730,14 @@
           </div>
         </div>
 
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+          <label for="editMetaFileUpload" class="block text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-4 h-4 text-blue-700"></i>
+            <span>Ganti / Upload File Berkas Baru ke Google Drive (Opsional)</span>
+          </label>
+          <input type="file" id="editMetaFileUpload" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.jpg,.jpeg,.png" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
+        </div>
+
         <div>
           <label for="editMetaAlasan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Catatan Perubahan Metadata (Untuk Audit Trail)</label>
           <input type="text" id="editMetaAlasan" placeholder="Contoh: Koreksi jenis peraturan menjadi Perda / penyesuaian nomor surat masuk..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:bg-white">
@@ -790,9 +807,18 @@
           </div>
 
           <div>
-            <label for="updLinkDokumen" id="updLinkLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tautan Dokumen Tahap (Google Docs/Drive)</label>
+            <label for="updLinkDokumen" id="updLinkLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tautan Dokumen Tahap (Opsional)</label>
             <input type="url" id="updLinkDokumen" placeholder="https://docs.google.com/document/d/..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:bg-white">
           </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+          <label for="updFileUpload" class="block text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-4 h-4 text-blue-700"></i>
+            <span id="updFileUploadLabel">Upload File Berkas Tahapan ke Google Drive (Maks. 15 MB)</span>
+          </label>
+          <input type="file" id="updFileUpload" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.jpg,.jpeg,.png" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
+          <p class="text-[11px] text-slate-500">Pilih file dari perangkat Anda untuk langsung diunggah ke folder Google Drive permohonan ini.</p>
         </div>
 
         <div>
@@ -940,6 +966,7 @@
           <pre id="backendScriptCode" class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-[11px] overflow-x-auto leading-relaxed font-mono max-h-56">const SHEET_UTAMA = 'Monitoring_Peraturan';
 const SHEET_LOG = 'Log_Riwayat_Tahapan';
 const SHEET_RENCANA = 'Rencana_Kinerja';
+const DRIVE_FOLDER_NAME = 'SIMON-PP_Berkas_Penerjemahan';
 
 const DAFTAR_TAHAPAN = [
   { kode: 1, nama: 'Permohonan Masuk', progress: 9, colLink: 11 },
@@ -954,6 +981,26 @@ const DAFTAR_TAHAPAN = [
   { kode: 10, nama: 'Penyampaian Hasil Terjemahan Resmi', progress: 91, colLink: 17 },
   { kode: 11, nama: 'Publikasi Website', progress: 100, colLink: 18 }
 ];
+
+function getOrCreateDriveFolder(subFolderName) {
+  const rootFolders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
+  const rootFolder = rootFolders.hasNext() ? rootFolders.next() : DriveApp.createFolder(DRIVE_FOLDER_NAME);
+  if (!subFolderName) return rootFolder;
+  const subFolders = rootFolder.getFoldersByName(subFolderName);
+  return subFolders.hasNext() ? subFolders.next() : rootFolder.createFolder(subFolderName);
+}
+
+function saveBase64FileToDrive(fileObj, idPermohonan, tahapLabel) {
+  if (!fileObj || !fileObj.base64 || !fileObj.name) return '';
+  const folder = getOrCreateDriveFolder(idPermohonan || 'Umum');
+  const bytes = Utilities.base64Decode(fileObj.base64);
+  const safeTahap = String(tahapLabel || 'Dokumen').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const finalName = `${idPermohonan}_${safeTahap}_${fileObj.name}`;
+  const blob = Utilities.newBlob(bytes, fileObj.mimeType || 'application/octet-stream', finalName);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file.getUrl();
+}
 
 function ensureSheetsExist(ss) {
   let s1 = ss.getSheetByName(SHEET_UTAMA) || ss.getSheets()[0];
@@ -989,6 +1036,7 @@ function ensureSheetsExist(ss) {
 function setupDatabaseOtomatis() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureSheetsExist(ss);
+  getOrCreateDriveFolder('');
 }
 
 function doGet(e) {
@@ -1007,7 +1055,7 @@ function doGet(e) {
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  lock.waitLock(20000);
   try {
     const payload = JSON.parse(e.postData.contents);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1017,14 +1065,18 @@ function doPost(e) {
 
     if (payload.action === 'create_permohonan') {
       const id = 'REG-' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMMdd') + '-' + Math.floor(100 + Math.random() * 900);
+      let finalLink = payload.link_berkas || '';
+      if (payload.file_upload && payload.file_upload.base64) {
+        finalLink = saveBase64FileToDrive(payload.file_upload, id, 'Tahap1_Permohonan_Masuk');
+      }
       sheetUtama.appendRow([
         id, "'" + payload.nomor_surat, "'" + payload.tanggal_permohonan, payload.instansi_pemohon,
         payload.judul_peraturan, payload.jenis_peraturan, payload.penerjemah_pj || 'Belum Ditunjuk',
-        'Permohonan Masuk', 'Proses', '9%', payload.link_berkas || '',
+        'Permohonan Masuk', 'Proses', '9%', finalLink,
         '', '', '', '', '', '', '', `${ts} (${petugas})`
       ]);
-      sheetLog.appendRow(['LOG-' + Date.now(), id, "'" + ts, '-', 'Permohonan Masuk', 'Proses', payload.catatan || '', payload.link_berkas || '', petugas]);
-      return ContentService.createTextOutput(JSON.stringify({ status: 'success', id_permohonan: id })).setMimeType(ContentService.MimeType.JSON);
+      sheetLog.appendRow(['LOG-' + Date.now(), id, "'" + ts, '-', 'Permohonan Masuk', 'Proses', payload.catatan || '', finalLink, petugas]);
+      return ContentService.createTextOutput(JSON.stringify({ status: 'success', id_permohonan: id, file_url: finalLink })).setMimeType(ContentService.MimeType.JSON);
     }
 
     if (payload.action === 'update_metadata') {
@@ -1034,16 +1086,20 @@ function doPost(e) {
           const r = i + 1;
           const tahapAktif = rows[i][7];
           const statusAktif = rows[i][8];
+          let finalLink = payload.link_berkas || '';
+          if (payload.file_upload && payload.file_upload.base64) {
+            finalLink = saveBase64FileToDrive(payload.file_upload, payload.id_permohonan, 'Berkas_Permohonan');
+          }
           sheetUtama.getRange(r, 2).setValue("'" + payload.nomor_surat);
           sheetUtama.getRange(r, 3).setValue("'" + payload.tanggal_permohonan);
           sheetUtama.getRange(r, 4).setValue(payload.instansi_pemohon);
           sheetUtama.getRange(r, 5).setValue(payload.judul_peraturan);
           sheetUtama.getRange(r, 6).setValue(payload.jenis_peraturan);
           sheetUtama.getRange(r, 7).setValue(payload.penerjemah_pj || 'Belum Ditunjuk');
-          sheetUtama.getRange(r, 11).setValue(payload.link_berkas || '');
+          sheetUtama.getRange(r, 11).setValue(finalLink);
           sheetUtama.getRange(r, 19).setValue(`${ts} (${petugas})`);
-          sheetLog.appendRow(['LOG-' + Date.now(), payload.id_permohonan, "'" + ts, tahapAktif, tahapAktif, statusAktif, '[Pembaruan Metadata] ' + (payload.catatan || 'Perubahan data metadata permohonan.'), payload.link_berkas || '', petugas]);
-          return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
+          sheetLog.appendRow(['LOG-' + Date.now(), payload.id_permohonan, "'" + ts, tahapAktif, tahapAktif, statusAktif, '[Pembaruan Metadata] ' + (payload.catatan || 'Perubahan data metadata permohonan.'), finalLink, petugas]);
+          return ContentService.createTextOutput(JSON.stringify({ status: 'success', file_url: finalLink })).setMimeType(ContentService.MimeType.JSON);
         }
       }
     }
@@ -1055,14 +1111,18 @@ function doPost(e) {
         if (rows[i][0] === payload.id_permohonan) {
           const r = i + 1;
           const lama = rows[i][7];
+          let finalLink = payload.link_dokumen || '';
+          if (payload.file_upload && payload.file_upload.base64) {
+            finalLink = saveBase64FileToDrive(payload.file_upload, payload.id_permohonan, `Tahap${info.kode}_${info.nama}`);
+          }
           if (payload.penerjemah_pj) sheetUtama.getRange(r, 7).setValue(payload.penerjemah_pj);
           sheetUtama.getRange(r, 8).setValue(info.nama);
           sheetUtama.getRange(r, 9).setValue(payload.status_tahap);
           sheetUtama.getRange(r, 10).setValue(info.progress + '%');
-          if (payload.link_dokumen) sheetUtama.getRange(r, info.colLink).setValue(payload.link_dokumen);
+          if (finalLink) sheetUtama.getRange(r, info.colLink).setValue(finalLink);
           sheetUtama.getRange(r, 19).setValue(`${ts} (${petugas})`);
-          sheetLog.appendRow(['LOG-' + Date.now(), payload.id_permohonan, "'" + ts, lama, info.nama, payload.status_tahap, payload.catatan || '', payload.link_dokumen || '', petugas]);
-          return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
+          sheetLog.appendRow(['LOG-' + Date.now(), payload.id_permohonan, "'" + ts, lama, info.nama, payload.status_tahap, payload.catatan || '', finalLink, petugas]);
+          return ContentService.createTextOutput(JSON.stringify({ status: 'success', file_url: finalLink })).setMimeType(ContentService.MimeType.JSON);
         }
       }
     }
@@ -1433,8 +1493,10 @@ function getSheetData(sheet) {
       DEMO_RENCANA_V3: 'simon_pp_rencana_v3'
     };
 
+    // Masukkan URL Web App Google Apps Script (.../exec) Anda di bawah ini agar otomatis terhubung
+    const DEFAULT_BACKEND_URL = '';
     let currentUsername = localStorage.getItem(STORAGE_KEYS.USERNAME) || '';
-    let backendApiUrl = localStorage.getItem(STORAGE_KEYS.API_URL) || '';
+    let backendApiUrl = localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_BACKEND_URL;
     let recordsList = [];
     let logsList = [];
     let rencanaList = [];
@@ -1530,7 +1592,7 @@ function getSheetData(sheet) {
         Nama_Instansi: getFlexibleField(raw, ['Nama_Instansi', 'nama_instansi', 'Instansi'], '-'),
         Tanggal_ISO: tanggalIso,
         Hari_Tanggal: hariTanggal,
-        Waktu_Rapat: getFlexibleField(raw, ['Waktu_Rapat', 'waktu_rapat', 'Waktu'], '-'),
+        Waktu: getFlexibleField(raw, ['Waktu', 'waktu', 'Jam'], '-').replace(/^'+/, ''),
         Tempat_Rapat: getFlexibleField(raw, ['Tempat_Rapat', 'tempat_rapat', 'Tempat'], '-'),
         Agenda_Target: getFlexibleField(raw, ['Agenda_Target', 'agenda_target', 'Agenda'], '-'),
         Status_Rencana: getFlexibleField(raw, ['Status_Rencana', 'status_rencana', 'Status'], 'Terjadwal')
@@ -1940,13 +2002,21 @@ function getSheetData(sheet) {
         ].filter(d => d.url && String(d.url).trim() !== '');
 
         const docBadgesHtml = docLinks.length > 0
-          ? docLinks.map(d => `
-              <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 transition">
-                <i data-lucide="external-link" class="w-3 h-3 text-blue-600"></i>
-                <span>${escapeHtml(d.label)}</span>
-              </a>
-            `).join('')
-          : '<span class="text-[11px] text-slate-400 italic">Belum ada tautan dokumen terunggah</span>';
+          ? docLinks.map(d => {
+              const dlUrl = getDirectDownloadUrl(d.url);
+              return `
+                <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 overflow-hidden text-[11px] font-semibold">
+                  <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition" title="Lihat Dokumen">
+                    <i data-lucide="file-text" class="w-3 h-3 text-blue-600"></i>
+                    <span>${escapeHtml(d.label)}</span>
+                  </a>
+                  <a href="${escapeHtml(dlUrl)}" target="_blank" rel="noopener noreferrer" download class="inline-flex items-center px-2 py-1 bg-slate-200/70 hover:bg-emerald-600 text-slate-700 hover:text-white border-l border-slate-200 transition" title="Download Berkas ${escapeHtml(d.label)}">
+                    <i data-lucide="download" class="w-3 h-3"></i>
+                  </a>
+                </div>
+              `;
+            }).join('')
+          : '<span class="text-[11px] text-slate-400 italic">Belum ada berkas terunggah</span>';
 
         return `
           <article class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-slate-300 transition space-y-4">
@@ -2076,6 +2146,7 @@ function getSheetData(sheet) {
     window.submitNewRequest = async function(e) {
       e.preventDefault();
       const btn = document.getElementById('submitNewReqBtn');
+      const origBtnHtml = btn.innerHTML;
       btn.disabled = true;
 
       const nomorSurat = document.getElementById('reqNomorSurat').value.trim();
@@ -2084,11 +2155,17 @@ function getSheetData(sheet) {
       const jenis = document.getElementById('reqJenis').value;
       const judul = document.getElementById('reqJudul').value.trim();
       const penerjemah = document.getElementById('reqPenerjemah').value.trim() || 'Belum Ditunjuk';
-      const linkBerkas = document.getElementById('reqLinkBerkas').value.trim();
+      let linkBerkas = document.getElementById('reqLinkBerkas').value.trim();
+      const fileInput = document.getElementById('reqFileUpload');
       const catatan = document.getElementById('reqCatatan').value.trim() || 'Permohonan baru diterima (Tahap 1).';
       const ts = getFormattedNow();
 
       try {
+        const fileUploadObj = await readFileAsBase64Payload(fileInput);
+        if (fileUploadObj) {
+          btn.innerHTML = '<span>Mengunggah Berkas ke Drive...</span>';
+        }
+
         if (backendApiUrl) {
           const res = await fetch(backendApiUrl, {
             method: 'POST',
@@ -2103,6 +2180,7 @@ function getSheetData(sheet) {
               judul_peraturan: judul,
               penerjemah_pj: penerjemah,
               link_berkas: linkBerkas,
+              file_upload: fileUploadObj,
               catatan: catatan
             })
           });
@@ -2110,6 +2188,9 @@ function getSheetData(sheet) {
           if (json.status !== 'success') throw new Error(json.message || 'Gagal menyimpan ke Google Sheets');
           await syncFromBackend(false);
         } else {
+          if (fileUploadObj && !linkBerkas) {
+            linkBerkas = fileUploadObj.localDataUrl;
+          }
           const dateCode = tanggal.replace(/-/g, '') || new Date().toISOString().slice(0, 10).replace(/-/g, '');
           const newId = `REG-${dateCode}-${Math.floor(100 + Math.random() * 900)}`;
 
@@ -2155,9 +2236,10 @@ function getSheetData(sheet) {
         showToast('Permohonan masuk berhasil didaftarkan (Tahap 1 - 9%).', 'success');
       } catch (err) {
         console.error(err);
-        showToast('Gagal menyimpan permohonan baru.', 'error');
+        showToast(err.message || 'Gagal menyimpan permohonan baru.', 'error');
       } finally {
         btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
       }
     };
 
@@ -2199,6 +2281,8 @@ function getSheetData(sheet) {
         record.Penerjemah_PJ && record.Penerjemah_PJ !== 'Belum Ditunjuk' ? record.Penerjemah_PJ : '';
       document.getElementById('editMetaLinkBerkas').value = record.Link_Berkas_Permohonan || '';
       document.getElementById('editMetaAlasan').value = '';
+      const editFileEl = document.getElementById('editMetaFileUpload');
+      if (editFileEl) editFileEl.value = '';
 
       showModal('editMetadataModal');
       if (window.lucide) lucide.createIcons();
@@ -2211,6 +2295,7 @@ function getSheetData(sheet) {
     window.submitEditMetadata = async function(e) {
       e.preventDefault();
       const btn = document.getElementById('submitEditMetaBtn');
+      const origBtnHtml = btn.innerHTML;
       btn.disabled = true;
 
       const idPermohonan = document.getElementById('editMetaIdPermohonan').value;
@@ -2220,7 +2305,8 @@ function getSheetData(sheet) {
       const jenis = document.getElementById('editMetaJenis').value;
       const judul = document.getElementById('editMetaJudul').value.trim();
       const penerjemah = document.getElementById('editMetaPenerjemah').value.trim() || 'Belum Ditunjuk';
-      const linkBerkas = document.getElementById('editMetaLinkBerkas').value.trim();
+      let linkBerkas = document.getElementById('editMetaLinkBerkas').value.trim();
+      const fileInput = document.getElementById('editMetaFileUpload');
       const alasan = document.getElementById('editMetaAlasan').value.trim();
       const ts = getFormattedNow();
 
@@ -2239,6 +2325,11 @@ function getSheetData(sheet) {
       const finalCatatan = alasan ? `${alasan} (${autoSummary})` : autoSummary;
 
       try {
+        const fileUploadObj = await readFileAsBase64Payload(fileInput);
+        if (fileUploadObj) {
+          btn.innerHTML = '<span>Mengunggah Berkas ke Drive...</span>';
+        }
+
         if (backendApiUrl) {
           const res = await fetch(backendApiUrl, {
             method: 'POST',
@@ -2254,6 +2345,7 @@ function getSheetData(sheet) {
               judul_peraturan: judul,
               penerjemah_pj: penerjemah,
               link_berkas: linkBerkas,
+              file_upload: fileUploadObj,
               catatan: finalCatatan
             })
           });
@@ -2261,6 +2353,7 @@ function getSheetData(sheet) {
           if (json.status !== 'success') throw new Error(json.message || 'Gagal memperbarui metadata');
           await syncFromBackend(false);
         } else {
+          if (fileUploadObj) linkBerkas = fileUploadObj.localDataUrl;
           const idx = recordsList.findIndex(r => r.ID_Permohonan === idPermohonan);
           if (idx === -1) throw new Error('ID Permohonan tidak ditemukan');
 
@@ -2296,9 +2389,10 @@ function getSheetData(sheet) {
         showToast('Metadata permohonan berhasil diperbarui.', 'success');
       } catch (err) {
         console.error(err);
-        showToast('Gagal menyimpan perubahan metadata.', 'error');
+        showToast(err.message || 'Gagal menyimpan perubahan metadata.', 'error');
       } finally {
         btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
       }
     };
 
@@ -2329,6 +2423,8 @@ function getSheetData(sheet) {
       document.getElementById('updStatusTahap').value = targetKode === 11 ? 'Selesai' : 'Proses';
       document.getElementById('updPenerjemahPj').value = record.Penerjemah_PJ && record.Penerjemah_PJ !== 'Belum Ditunjuk' ? record.Penerjemah_PJ : '';
       document.getElementById('updCatatan').value = presetCatatan || '';
+      const updFileEl = document.getElementById('updFileUpload');
+      if (updFileEl) updFileEl.value = '';
 
       onStageSelectChange();
       showModal('updateStageModal');
@@ -2345,25 +2441,34 @@ function getSheetData(sheet) {
       const stageInfo = DAFTAR_TAHAPAN.find(t => t.kode === kode) || DAFTAR_TAHAPAN[0];
       const record = recordsList.find(r => r.ID_Permohonan === idPermohonan);
 
-      document.getElementById('updLinkLabel').textContent = `${stageInfo.linkLabel} (Google Docs/Drive)`;
+      document.getElementById('updLinkLabel').textContent = `${stageInfo.linkLabel} (Opsional)`;
+      const updUploadLbl = document.getElementById('updFileUploadLabel');
+      if (updUploadLbl) updUploadLbl.textContent = `Upload File ${stageInfo.nama} ke Google Drive (Maks. 15 MB)`;
       document.getElementById('updLinkDokumen').value = record && record[stageInfo.linkField] ? record[stageInfo.linkField] : '';
     };
 
     window.submitUpdateStage = async function(e) {
       e.preventDefault();
       const btn = document.getElementById('submitUpdStageBtn');
+      const origBtnHtml = btn.innerHTML;
       btn.disabled = true;
 
       const idPermohonan = document.getElementById('updIdPermohonan').value;
       const kodeTahap = Number(document.getElementById('updKodeTahap').value);
       const statusTahap = document.getElementById('updStatusTahap').value;
       const penerjemahPj = document.getElementById('updPenerjemahPj').value.trim();
-      const linkDokumen = document.getElementById('updLinkDokumen').value.trim();
+      let linkDokumen = document.getElementById('updLinkDokumen').value.trim();
+      const fileInput = document.getElementById('updFileUpload');
       const catatan = document.getElementById('updCatatan').value.trim();
       const stageInfo = DAFTAR_TAHAPAN.find(t => t.kode === kodeTahap) || DAFTAR_TAHAPAN[0];
       const ts = getFormattedNow();
 
       try {
+        const fileUploadObj = await readFileAsBase64Payload(fileInput);
+        if (fileUploadObj) {
+          btn.innerHTML = '<span>Mengunggah Berkas ke Drive...</span>';
+        }
+
         if (backendApiUrl) {
           const res = await fetch(backendApiUrl, {
             method: 'POST',
@@ -2377,6 +2482,7 @@ function getSheetData(sheet) {
               status_tahap: statusTahap,
               penerjemah_pj: penerjemahPj,
               link_dokumen: linkDokumen,
+              file_upload: fileUploadObj,
               catatan: catatan
             })
           });
@@ -2384,6 +2490,7 @@ function getSheetData(sheet) {
           if (json.status !== 'success') throw new Error(json.message || 'Gagal memperbarui tahap');
           await syncFromBackend(false);
         } else {
+          if (fileUploadObj) linkDokumen = fileUploadObj.localDataUrl;
           const idx = recordsList.findIndex(r => r.ID_Permohonan === idPermohonan);
           if (idx === -1) throw new Error('ID Permohonan tidak ditemukan');
 
@@ -2419,9 +2526,10 @@ function getSheetData(sheet) {
         showToast(`Berhasil diperbarui ke Tahap ${stageInfo.kode}: ${stageInfo.nama} (${stageInfo.progress}%)!`, 'success');
       } catch (err) {
         console.error(err);
-        showToast('Gagal menyimpan pembaruan tahapan.', 'error');
+        showToast(err.message || 'Gagal menyimpan pembaruan tahapan.', 'error');
       } finally {
         btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
       }
     };
 
@@ -2471,11 +2579,15 @@ function getSheetData(sheet) {
                 <div class="text-[10px] text-slate-500">Bobot Progres: ${t.progress}%</div>
               </div>
             </div>
-            <div class="shrink-0">
+            <div class="shrink-0 flex items-center gap-1.5">
               ${docUrl ? `
-                <a href="${escapeHtml(docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 transition">
-                  <i data-lucide="file-text" class="w-3 h-3"></i>
-                  <span>Dokumen</span>
+                <a href="${escapeHtml(docUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 transition" title="Buka di Tab Baru">
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                  <span>Buka</span>
+                </a>
+                <a href="${escapeHtml(getDirectDownloadUrl(docUrl))}" target="_blank" rel="noopener noreferrer" download class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition" title="Download Berkas">
+                  <i data-lucide="download" class="w-3 h-3"></i>
+                  <span>Download</span>
                 </a>
               ` : '<span class="text-[10px] text-slate-400">-</span>'}
             </div>
@@ -2499,10 +2611,17 @@ function getSheetData(sheet) {
               </div>
               <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(log.Catatan_Tindak_Lanjut || '-')}</p>
               ${log.Link_Dokumen_Tahap ? `
-                <a href="${escapeHtml(log.Link_Dokumen_Tahap)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:underline">
-                  <i data-lucide="external-link" class="w-3 h-3"></i>
-                  <span>Buka Lampiran Tahap</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <a href="${escapeHtml(log.Link_Dokumen_Tahap)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:underline">
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                    <span>Buka Lampiran</span>
+                  </a>
+                  <span class="text-slate-300">|</span>
+                  <a href="${escapeHtml(getDirectDownloadUrl(log.Link_Dokumen_Tahap))}" target="_blank" rel="noopener noreferrer" download class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">
+                    <i data-lucide="download" class="w-3 h-3"></i>
+                    <span>Download Berkas</span>
+                  </a>
+                </div>
               ` : ''}
               <div class="text-[10px] text-slate-400 pt-1 flex items-center justify-between">
                 <span>Oleh: <strong class="text-slate-600">@${escapeHtml(log.Username_Petugas || 'Sistem')}</strong></span>
@@ -2894,6 +3013,48 @@ function getSheetData(sheet) {
     // =========================================================================
     // 16. HELPER UTILITIES & TOAST
     // =========================================================================
+    function readFileAsBase64Payload(fileInputEl) {
+      return new Promise((resolve, reject) => {
+        if (!fileInputEl || !fileInputEl.files || fileInputEl.files.length === 0) {
+          resolve(null);
+          return;
+        }
+        const file = fileInputEl.files[0];
+        const maxBytes = 15 * 1024 * 1024; // 15 MB
+        if (file.size > maxBytes) {
+          reject(new Error('Ukuran file maksimal 15 MB.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64Part = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+          resolve({
+            name: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            base64: base64Part,
+            localDataUrl: dataUrl
+          });
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getDirectDownloadUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return '#';
+      const fileIdMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (fileIdMatch && fileIdMatch[1]) {
+        return `https://drive.google.com/uc?export=download&id=${fileIdMatch[1]}`;
+      }
+      const docsMatch = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+      if (docsMatch && docsMatch[1]) {
+        return `https://docs.google.com/document/d/${docsMatch[1]}/export?format=docx`;
+      }
+      return url;
+    }
+
     function getFormattedNow() {
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
